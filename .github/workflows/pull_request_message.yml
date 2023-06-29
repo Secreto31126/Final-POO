@@ -9,6 +9,8 @@ jobs:
     name: Add a PR comment
 
     runs-on: ubuntu-latest
+    permissions: 
+      pull-requests: write
 
     steps:
       - name: Comment PR
