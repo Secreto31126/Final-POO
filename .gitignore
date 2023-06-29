@@ -1,0 +1,4 @@
+bin
+lib/*
+!lib/openjfx-20.0.1*.zip
+!lib/openjfx-20.0.1*.tar.gz
