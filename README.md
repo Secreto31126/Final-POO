@@ -4,8 +4,8 @@
 
 ## Integrantes
 
-- Tobías Noceda ([@Tobias-Noceda])
-- Tomás Raiti ([@Secreto31126])
+- Tobías Noceda ([@Tobias-Noceda](https://github.com/Tobias-Noceda))
+- Tomás Raiti ([@Secreto31126](https://github.com/Secreto31126))
 - Unknown User (@UnknownUser)
 
 ## Setup
