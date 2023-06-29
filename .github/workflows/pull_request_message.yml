@@ -17,4 +17,4 @@ jobs:
         uses: thollander/actions-comment-pull-request@v2
         with:
           message: |
-            ![PR](res/pr.jpg)
+            ![PR](https://github.com/Secreto31126/whatsapp-api-js/assets/46955459/c1b89b7b-2fb3-4c7d-9fed-820fbe675e30)
