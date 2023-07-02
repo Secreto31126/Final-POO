@@ -28,8 +28,8 @@ lib
 *.rar
 
 # This shouldn't be in the repo, but it's a lot easier if they are :)
-!lib/openjfx-20.0.1*.zip
-!lib/openjfx-20.0.1*.tar.gz
+!lib/openjfx-*.zip
+!lib/openjfx-*.tar.gz
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
