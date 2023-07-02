@@ -22,11 +22,19 @@ la carpeta lib.
 ### Windows
 
 ```ps1
-. scripts/setup.ps1
+scripts/setup.ps1 # Inicializa JavaFX
+```
+
+```ps1
+scripts/start.ps1 # Ejecuta la aplicación
 ```
 
 ### Linux/macOS
 
 ```sh
-. scripts/setup.sh
+scripts/setup.sh # Inicializa JavaFX
+```
+
+```sh
+scripts/start.sh # Ejecuta la aplicación
 ```
