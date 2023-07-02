@@ -18,22 +18,12 @@ arm, para utilizar x64 deberá extraerlo manualmente),
 que automáticamente configuran los archivos correspondientes en
 la carpeta lib.
 
-### Windows
-
-```ps1
-scripts/setup.ps1 # Inicializa JavaFX
+```sh
+scripts/setup # Inicializa JavaFX
 ```
 
-```ps1
-scripts/start.ps1 # Ejecuta la aplicación
-```
-
-### Linux/macOS
+## Run
 
 ```sh
-scripts/setup.sh # Inicializa JavaFX
-```
-
-```sh
-scripts/start.sh # Ejecuta la aplicación
+scripts/start # Ejecuta la aplicación
 ```
