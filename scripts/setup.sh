@@ -1,3 +1,5 @@
+#!/bin/bash
+
 rm -rf lib/javafx-sdk-20.0.1
 
 file="openjfx-20.0.1_linux-x64_bin-sdk.tar.gz"
