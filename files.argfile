@@ -1,0 +1,12 @@
+src/backend/model/Figure.java
+src/backend/model/Point.java
+src/backend/model/Circle.java
+src/backend/model/Ellipse.java
+src/backend/model/Rectangle.java
+src/backend/model/Square.java
+src/backend/CanvasState.java
+src/frontend/AppLauncher.java
+src/frontend/AppMenuBar.java
+src/frontend/MainFrame.java
+src/frontend/PaintPane.java
+src/frontend/StatusPane.java
