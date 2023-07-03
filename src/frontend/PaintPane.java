@@ -154,8 +154,8 @@ public class PaintPane extends BorderPane {
 			if (selectionButton.isSelected()) {
 				Point eventPoint = new Point(event.getX(), event.getY());
 
-				double diffX = (eventPoint.getX() - startPoint.getX()) / 100;
-				double diffY = (eventPoint.getY() - startPoint.getY()) / 100;
+				double diffX = (eventPoint.getX() - startPoint.getX());
+				double diffY = (eventPoint.getY() - startPoint.getY());
 
 				if (selectedFigure instanceof Rectangle) {
 					Rectangle rectangle = (Rectangle) selectedFigure;
@@ -180,6 +180,7 @@ public class PaintPane extends BorderPane {
 				}
 
 				redrawCanvas();
+				startPoint = eventPoint;
 			}
 		});
 

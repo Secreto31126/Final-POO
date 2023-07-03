@@ -1,6 +1,6 @@
 package backend.model;
 
-public class Square implements Figure {
+public class Square extends Rectangle implements Figure {
     private final Point topLeft, bottomRight;
 
     public Square(Point topLeft, double size) {
