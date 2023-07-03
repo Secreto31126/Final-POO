@@ -5,7 +5,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 
 public class StatusPane extends BorderPane {
-
 	private final Label statusLabel;
 
 	public StatusPane() {
@@ -15,9 +14,8 @@ public class StatusPane extends BorderPane {
 		statusLabel.setStyle("-fx-font-size: 16");
 		setCenter(statusLabel);
 	}
-	
+
 	public void updateStatus(String text) {
 		statusLabel.setText(text);
 	}
-
 }
