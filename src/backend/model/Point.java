@@ -1,7 +1,7 @@
 package backend.model;
 
 public class Point {
-    public double x, y;
+    private final double x, y;
 
     public Point(double x, double y) {
         this.x = x;
@@ -9,15 +9,19 @@ public class Point {
     }
 
     public double getX() {
-        return x;
+        return this.x;
     }
 
     public double getY() {
-        return y;
+        return this.y;
+    }
+
+    public Point diff(Point other) {
+        return new Point(getX() - other.getX(), getY() - other.getY());
     }
 
     @Override
     public String toString() {
-        return String.format("{%.2f , %.2f}", x, y);
+        return String.format("{%.2f , %.2f}", getX(), getY());
     }
 }
