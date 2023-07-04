@@ -1,23 +1,22 @@
 package backend.model;
 
-public class Point {
-    public double x, y;
-
-    public Point(double x, double y) {
-        this.x = x;
-        this.y = y;
+/**
+ * Store the coordinates of a point.
+ * 
+ * @param x The x coordinate.
+ * @param y The y coordinate.
+ */
+public record Point(double x, double y) {
+    public Point add(Point other) {
+        return new Point(x() + other.x(), y() + other.y());
     }
 
-    public double getX() {
-        return x;
-    }
-
-    public double getY() {
-        return y;
+    public Point diff(Point other) {
+        return new Point(x() - other.x(), y() - other.y());
     }
 
     @Override
     public String toString() {
-        return String.format("{%.2f , %.2f}", x, y);
+        return String.format("{%.2f , %.2f}", x(), y());
     }
 }
