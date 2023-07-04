@@ -1,8 +1,8 @@
 package backend.model;
 
 public class Ellipse<Color> implements Figure<Color> {
-    protected final Point centerPoint;
-    protected final double sMayorAxis, sMinorAxis;
+    private Point centerPoint;
+    private final double sMayorAxis, sMinorAxis;
     private final int z;
     private final Format<Color> format;
     private final Painter<Color> painter;

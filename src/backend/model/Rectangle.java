@@ -1,7 +1,7 @@
 package backend.model;
 
 public class Rectangle<Color> implements Figure<Color> {
-    private final Point topLeft, bottomRight;
+    private Point topLeft, bottomRight;
     private final int z;
     private final Format<Color> format;
     private final Painter<Color> painter;
@@ -26,7 +26,7 @@ public class Rectangle<Color> implements Figure<Color> {
     public void draw(boolean selected) {
         double width = Math.abs(topLeft.x() - bottomRight.x());
         double height = Math.abs(topLeft.y() - bottomRight.y());
-        painter.paint(topLeft.x, topLeft.y, width, height, format, selected);
+        painter.paint(topLeft.x(), topLeft.y(), width, height, format, selected);
     }
     
     @Override

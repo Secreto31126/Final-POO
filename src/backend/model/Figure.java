@@ -43,7 +43,7 @@ public interface Figure<Color> {
      * Check if the figure contains the point.
      */
     default boolean contains(Point point) {
-        return contains(point.getX(), point.getY());
+        return contains(point.x(), point.y());
     }
 
 }
