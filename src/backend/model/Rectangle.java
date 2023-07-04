@@ -10,7 +10,7 @@ public class Rectangle<Color> implements Figure<Color> {
     public Rectangle(Point topLeft, Point bottomRight, Format<Color> format, Painter<Color> painter) {
         this.topLeft = topLeft;
         this.bottomRight = bottomRight;
-        this.format = format;
+        this.format = new Format<>(format);
         this.painter = painter;
     }
 

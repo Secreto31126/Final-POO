@@ -19,7 +19,7 @@ public class Ellipse<Color> implements Figure<Color> {
         this.centerPoint = centerPoint;
         this.sMayorAxis = sMayorAxis;
         this.sMinorAxis = sMinorAxis;
-        this.format = format;
+        this.format = new Format<>(format);
         this.painter = painter;
     }
 
