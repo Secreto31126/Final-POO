@@ -22,7 +22,7 @@ public interface Figure<Color> {
         move(startPoint.diff(endPoint));
     }
 
-    void move(Point diffPoiny);
+    void move(Point diffPoint);
 
     /**
      * Get the figure layer.
@@ -32,7 +32,7 @@ public interface Figure<Color> {
     /**
      * Set the figure layer.
      */
-    void setZ(int z);
+    // void setZ(int z);
 
     /**
      * Check if the figure contains the coordinates (x, y).
@@ -44,10 +44,6 @@ public interface Figure<Color> {
      */
     default boolean contains(Point point) {
         return contains(point.getX(), point.getY());
-    }
-
-    default int compareTo(Figure<?> other) {
-        return Integer.compare(getZ(), other.getZ());
     }
 
 }

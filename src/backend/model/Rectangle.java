@@ -22,19 +22,28 @@ public class Rectangle<Color> implements Figure<Color> {
     public Point getBottomRight() {
         return bottomRight;
     }
-
+    
     public void draw(boolean selected) {
         double width = Math.abs(topLeft.getX() - bottomRight.getX());
         double height = Math.abs(topLeft.getY() - bottomRight.getY());
         painter.paint(topLeft.x, topLeft.y, width, height, format, selected);
     }
-
+    
     @Override
     public void move(Point diffPoint) {
         topLeft.x += diffPoint.x;
         bottomRight.x += diffPoint.x;
         topLeft.y += diffPoint.y;
         bottomRight.y += diffPoint.y;
+    }
+    
+    public int getZ() {
+        return z;
+    }
+    
+    public boolean contains(double x, double y) {
+        return x > topLeft.getX() && x < bottomRight.getX() &&
+					y > topLeft.getY() && y < bottomRight.getY();
     }
 
     @Override
