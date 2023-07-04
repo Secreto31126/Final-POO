@@ -10,9 +10,6 @@ public interface Figure<Color> {
     /**
      * Draw the figure.
      * 
-     * No me convence esta definición porque debería recibir el panel donde dibujar,
-     * pero eso rompería la separación entre backend y frontend.
-     * 
      * @param selected indicates whether the figure should be highlighted. 
      */
     void draw(boolean selected);

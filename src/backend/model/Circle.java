@@ -10,5 +10,5 @@ public class Circle<Color> extends Ellipse<Color> {
     public String toString() {
         return String.format("Círculo [Centro: %s, Radio: %.2f]", getCenterPoint(), getsMinorAxis());
     }
-    
+
 }

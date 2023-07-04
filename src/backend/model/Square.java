@@ -10,4 +10,5 @@ public class Square<Color> extends Rectangle<Color> {
     public String toString() {
         return String.format("Cuadrado [ %s , %s ]", getTopLeft(), getBottomRight());
     }
+
 }
