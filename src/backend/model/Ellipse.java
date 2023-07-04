@@ -10,12 +10,13 @@ public class Ellipse<Color> implements Figure<Color> {
      * Represents the vertical axis of the ellipse.
      */
     private final double sMinorAxis;
+    private final int z;
     private final Format<Color> format;
     private final Painter<Color> painter;
 
     private Point centerPoint;
 
-    public Ellipse(Point startPoint, Point endPoint, Format<Color> format, Painter<Color> painter) {
+    public Ellipse(Point startPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter) {
 
         Point diffPoint = endPoint.diff(startPoint);
         Point addPoint = endPoint.add(startPoint);
@@ -23,6 +24,7 @@ public class Ellipse<Color> implements Figure<Color> {
         this.centerPoint = new Point(addPoint.x() / 2, addPoint.y() / 2);
         this.sMayorAxis = Math.abs(diffPoint.x());
         this.sMinorAxis = Math.abs(diffPoint.y());
+        this.z = z;
         this.format = new Format<>(format);
         this.painter = painter;
     }
@@ -37,6 +39,11 @@ public class Ellipse<Color> implements Figure<Color> {
 
     public double getsMinorAxis() {
         return sMinorAxis;
+    }
+
+    @Override
+    public int getZ() {
+        return z;
     }
 
     @Override

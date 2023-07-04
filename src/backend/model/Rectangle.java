@@ -2,14 +2,16 @@ package backend.model;
 
 public class Rectangle<Color> implements Figure<Color> {
 
+    private final int z;
     private final Format<Color> format;
     private final Painter<Color> painter;
 
     private Point topLeft, bottomRight;
 
-    public Rectangle(Point topLeft, Point bottomRight, Format<Color> format, Painter<Color> painter) {
+    public Rectangle(Point topLeft, Point bottomRight, int z, Format<Color> format, Painter<Color> painter) {
         this.topLeft = topLeft;
         this.bottomRight = bottomRight;
+        this.z = z;
         this.format = new Format<>(format);
         this.painter = painter;
     }
@@ -20,6 +22,11 @@ public class Rectangle<Color> implements Figure<Color> {
 
     public Point getBottomRight() {
         return bottomRight;
+    }
+
+    @Override
+    public int getZ() {
+        return z;
     }
 
     @Override

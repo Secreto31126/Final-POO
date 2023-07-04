@@ -2,10 +2,11 @@ package backend.model;
 
 public class Circle<Color> extends Ellipse<Color> {
 
-    public Circle(Point starPoint, Point endPoint, Format<Color> format, Painter<Color> painter) {
+    public Circle(Point starPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter) {
         super(
             new Point(starPoint.x() - starPoint.dist(endPoint), starPoint.y() - starPoint.dist(endPoint)),
             new Point(starPoint.x() + starPoint.dist(endPoint), starPoint.y() + starPoint.dist(endPoint)),
+            z,
             format,
             painter);
     }
