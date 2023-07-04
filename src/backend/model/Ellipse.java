@@ -2,7 +2,14 @@ package backend.model;
 
 public class Ellipse<Color> implements Figure<Color> {
 
-    private final double sMayorAxis, sMinorAxis;
+    /**
+     * Represents the horizontal axis of the ellipse.
+     */
+    private final double sMayorAxis;
+    /**
+     * Represents the vertical axis of the ellipse.
+     */
+    private final double sMinorAxis;
     private final Format<Color> format;
     private final Painter<Color> painter;
 
