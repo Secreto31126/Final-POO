@@ -180,7 +180,6 @@ public class PaintPane extends BorderPane {
 				}
 
 				redrawCanvas();
-				startPoint = eventPoint;
 			}
 		});
 
