@@ -23,6 +23,8 @@ public class Format<Color> {
 
     // #endregion
 
+    // #region Constructors
+
     /**
      * Create a new Format object for the figures
      * 
@@ -34,6 +36,17 @@ public class Format<Color> {
         setFill(fillColor);
         setStroke(strokeColor, strokeSize);
     }
+
+    /**
+     * Create a new Format object for the figures from another Format object
+     * 
+     * @param format The format to copy
+     */
+    public Format(Format<Color> format) {
+        this(format.getFillColor(), format.getStrokeColor(), format.getStrokeSize());
+    }
+
+    // #endregion
 
     // #region Fill
 
