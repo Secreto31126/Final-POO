@@ -29,16 +29,15 @@ public class Ellipse<Color> implements Figure<Color> {
     }
     
     public void draw(boolean selected) {
-        double x = centerPoint.getX()- (sMayorAxis / 2);
-        double y = centerPoint.getY() - (sMinorAxis / 2);
+        double x = centerPoint.x()- (sMayorAxis / 2);
+        double y = centerPoint.y() - (sMinorAxis / 2);
 		double height = sMayorAxis;
 		double width = sMinorAxis;
         painter.paint(x, y, width, height, format, selected);
     }
     
     public void move(Point diffPoint) {
-        centerPoint.x += diffPoint.getX();
-        centerPoint.y += diffPoint.getY();
+        centerPoint = centerPoint.add(diffPoint);
     }
     
     public int getZ() {
@@ -46,8 +45,8 @@ public class Ellipse<Color> implements Figure<Color> {
     }
     
     public boolean contains(double x, double y) {
-        return ((Math.pow(x - centerPoint.getX(), 2) / Math.pow(sMayorAxis, 2)) +
-        (Math.pow(y - centerPoint.getY(), 2) / Math.pow(sMinorAxis, 2))) <= 0.30;
+        return ((Math.pow(x - centerPoint.x(), 2) / Math.pow(sMayorAxis, 2)) +
+        (Math.pow(y - centerPoint.y(), 2) / Math.pow(sMinorAxis, 2))) <= 0.30;
     }
     
     @Override
