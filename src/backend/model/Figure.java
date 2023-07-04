@@ -5,7 +5,7 @@ public interface Figure<Color> {
     /**
      * Get the format of the figure.
      */
-    // Format getFormat();
+    Format<Color> getFormat();
 
     /**
      * Draw the figure.
@@ -23,16 +23,6 @@ public interface Figure<Color> {
     }
 
     void move(Point diffPoint);
-
-    /**
-     * Get the figure layer.
-     */
-    int getZ();
-
-    /**
-     * Set the figure layer.
-     */
-    // void setZ(int z);
 
     /**
      * Check if the figure contains the coordinates (x, y).

@@ -2,8 +2,8 @@ package backend.model;
 
 public class Square<Color> extends Rectangle<Color> {
 
-    public Square(Point topLeft, double size, int z, Format<Color> format, Painter<Color> painter) {
-        super(topLeft, new Point(topLeft.x() + size, topLeft.y() + size), z, format, painter);
+    public Square(Point topLeft, double size, Format<Color> format, Painter<Color> painter) {
+        super(topLeft, new Point(topLeft.x() + size, topLeft.y() + size), format, painter);
     }
 
     @Override
