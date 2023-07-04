@@ -78,7 +78,7 @@ public class PaintPane extends BorderPane {
 				return;
 			}
 
-			if (endPoint.getX() < startPoint.getX() || endPoint.getY() < startPoint.getY()) {
+			if (endPoint.x() < startPoint.x() || endPoint.y() < startPoint.y()) {
 				return;
 			}
 
@@ -86,16 +86,16 @@ public class PaintPane extends BorderPane {
 			if (rectangleButton.isSelected()) {
 				newFigure = new Rectangle(startPoint, endPoint);
 			} else if (circleButton.isSelected()) {
-				double circleRadius = Math.abs(endPoint.getX() - startPoint.getX());
+				double circleRadius = Math.abs(endPoint.x() - startPoint.x());
 				newFigure = new Circle(startPoint, circleRadius);
 			} else if (squareButton.isSelected()) {
-				double size = Math.abs(endPoint.getX() - startPoint.getX());
+				double size = Math.abs(endPoint.y() - startPoint.y());
 				newFigure = new Square(startPoint, size);
 			} else if (ellipseButton.isSelected()) {
-				Point centerPoint = new Point(Math.abs(endPoint.x + startPoint.x) / 2,
-						Math.abs((endPoint.y + startPoint.y)) / 2);
-				double sMayorAxis = Math.abs(endPoint.x - startPoint.x);
-				double sMinorAxis = Math.abs(endPoint.y - startPoint.y);
+				Point centerPoint = new Point(Math.abs(endPoint.x() + startPoint.x()) / 2,
+						Math.abs((endPoint.y() + startPoint.y())) / 2);
+				double sMayorAxis = Math.abs(endPoint.x() - startPoint.x());
+				double sMinorAxis = Math.abs(endPoint.y() - startPoint.y());
 				newFigure = new Ellipse(centerPoint, sMayorAxis, sMinorAxis);
 			} else {
 				return;
@@ -154,9 +154,9 @@ public class PaintPane extends BorderPane {
 			if (selectionButton.isSelected()) {
 				Point eventPoint = new Point(event.getX(), event.getY());
 
-				double diffX = (eventPoint.getX() - startPoint.getX());
-				double diffY = (eventPoint.getY() - startPoint.getY());
-
+				double diffX = (eventPoint.x() - startPoint.x()) / 100;
+				double diffY = (eventPoint.y() - startPoint.y()) / 100;
+				/** @TODO: non working code IN MASTER */
 				if (selectedFigure instanceof Rectangle) {
 					Rectangle rectangle = (Rectangle) selectedFigure;
 					rectangle.getTopLeft().x += diffX;
@@ -212,57 +212,57 @@ public class PaintPane extends BorderPane {
 				Rectangle rectangle = (Rectangle) figure;
 
 				gc.fillRect(
-						rectangle.getTopLeft().getX(),
-						rectangle.getTopLeft().getY(),
-						Math.abs(rectangle.getTopLeft().getX() - rectangle.getBottomRight().getX()),
-						Math.abs(rectangle.getTopLeft().getY() - rectangle.getBottomRight().getY()));
+						rectangle.getTopLeft().x(),
+						rectangle.getTopLeft().y(),
+						Math.abs(rectangle.getTopLeft().x() - rectangle.getBottomRight().x()),
+						Math.abs(rectangle.getTopLeft().y() - rectangle.getBottomRight().y()));
 
 				gc.strokeRect(
-						rectangle.getTopLeft().getX(),
-						rectangle.getTopLeft().getY(),
-						Math.abs(rectangle.getTopLeft().getX() - rectangle.getBottomRight().getX()),
-						Math.abs(rectangle.getTopLeft().getY() - rectangle.getBottomRight().getY()));
+						rectangle.getTopLeft().x(),
+						rectangle.getTopLeft().y(),
+						Math.abs(rectangle.getTopLeft().x() - rectangle.getBottomRight().x()),
+						Math.abs(rectangle.getTopLeft().y() - rectangle.getBottomRight().y()));
 			} else if (figure instanceof Circle) {
 				Circle circle = (Circle) figure;
 				double diameter = circle.getRadius() * 2;
 
 				gc.fillOval(
-						circle.getCenterPoint().getX() - circle.getRadius(),
-						circle.getCenterPoint().getY() - circle.getRadius(),
+						circle.getCenterPoint().x() - circle.getRadius(),
+						circle.getCenterPoint().y() - circle.getRadius(),
 						diameter,
 						diameter);
 
 				gc.strokeOval(
-						circle.getCenterPoint().getX() - circle.getRadius(),
-						circle.getCenterPoint().getY() - circle.getRadius(),
+						circle.getCenterPoint().x() - circle.getRadius(),
+						circle.getCenterPoint().y() - circle.getRadius(),
 						diameter,
 						diameter);
 			} else if (figure instanceof Square) {
 				Square square = (Square) figure;
 
 				gc.fillRect(
-						square.getTopLeft().getX(),
-						square.getTopLeft().getY(),
-						Math.abs(square.getTopLeft().getX() - square.getBottomRight().getX()),
-						Math.abs(square.getTopLeft().getY() - square.getBottomRight().getY()));
+						square.getTopLeft().x(),
+						square.getTopLeft().y(),
+						Math.abs(square.getTopLeft().x() - square.getBottomRight().x()),
+						Math.abs(square.getTopLeft().y() - square.getBottomRight().y()));
 
 				gc.strokeRect(
-						square.getTopLeft().getX(),
-						square.getTopLeft().getY(),
-						Math.abs(square.getTopLeft().getX() - square.getBottomRight().getX()),
-						Math.abs(square.getTopLeft().getY() - square.getBottomRight().getY()));
+						square.getTopLeft().x(),
+						square.getTopLeft().y(),
+						Math.abs(square.getTopLeft().x() - square.getBottomRight().x()),
+						Math.abs(square.getTopLeft().y() - square.getBottomRight().y()));
 			} else if (figure instanceof Ellipse) {
 				Ellipse ellipse = (Ellipse) figure;
 
 				gc.strokeOval(
-						ellipse.getCenterPoint().getX() - (ellipse.getsMayorAxis() / 2),
-						ellipse.getCenterPoint().getY() - (ellipse.getsMinorAxis() / 2),
+						ellipse.getCenterPoint().x() - (ellipse.getsMayorAxis() / 2),
+						ellipse.getCenterPoint().y() - (ellipse.getsMinorAxis() / 2),
 						ellipse.getsMayorAxis(),
 						ellipse.getsMinorAxis());
 
 				gc.fillOval(
-						ellipse.getCenterPoint().getX() - (ellipse.getsMayorAxis() / 2),
-						ellipse.getCenterPoint().getY() - (ellipse.getsMinorAxis() / 2),
+						ellipse.getCenterPoint().x() - (ellipse.getsMayorAxis() / 2),
+						ellipse.getCenterPoint().y() - (ellipse.getsMinorAxis() / 2),
 						ellipse.getsMayorAxis(),
 						ellipse.getsMinorAxis());
 			}
@@ -275,29 +275,29 @@ public class PaintPane extends BorderPane {
 		if (figure instanceof Rectangle) {
 			Rectangle rectangle = (Rectangle) figure;
 
-			found = eventPoint.getX() > rectangle.getTopLeft().getX()
-					&& eventPoint.getX() < rectangle.getBottomRight().getX() &&
-					eventPoint.getY() > rectangle.getTopLeft().getY()
-					&& eventPoint.getY() < rectangle.getBottomRight().getY();
+			found = eventPoint.x() > rectangle.getTopLeft().x()
+					&& eventPoint.x() < rectangle.getBottomRight().x() &&
+					eventPoint.y() > rectangle.getTopLeft().y()
+					&& eventPoint.y() < rectangle.getBottomRight().y();
 		} else if (figure instanceof Circle) {
 			Circle circle = (Circle) figure;
 
-			found = Math.sqrt(Math.pow(circle.getCenterPoint().getX() - eventPoint.getX(), 2) +
-					Math.pow(circle.getCenterPoint().getY() - eventPoint.getY(), 2)) < circle.getRadius();
+			found = Math.sqrt(Math.pow(circle.getCenterPoint().x() - eventPoint.x(), 2) +
+					Math.pow(circle.getCenterPoint().y() - eventPoint.y(), 2)) < circle.getRadius();
 		} else if (figure instanceof Square) {
 			Square square = (Square) figure;
 
-			found = eventPoint.getX() > square.getTopLeft().getX() && eventPoint.getX() < square.getBottomRight().getX()
+			found = eventPoint.x() > square.getTopLeft().x() && eventPoint.x() < square.getBottomRight().x()
 					&&
-					eventPoint.getY() > square.getTopLeft().getY()
-					&& eventPoint.getY() < square.getBottomRight().getY();
+					eventPoint.y() > square.getTopLeft().y()
+					&& eventPoint.y() < square.getBottomRight().y();
 		} else if (figure instanceof Ellipse) {
 			Ellipse ellipse = (Ellipse) figure;
 
 			// Nota: Fórmula aproximada. No es necesario corregirla.
-			found = ((Math.pow(eventPoint.getX() - ellipse.getCenterPoint().getX(), 2)
+			found = ((Math.pow(eventPoint.x() - ellipse.getCenterPoint().x(), 2)
 					/ Math.pow(ellipse.getsMayorAxis(), 2)) +
-					(Math.pow(eventPoint.getY() - ellipse.getCenterPoint().getY(), 2)
+					(Math.pow(eventPoint.y() - ellipse.getCenterPoint().y(), 2)
 							/ Math.pow(ellipse.getsMinorAxis(), 2))) <= 0.30;
 		}
 		return found;
