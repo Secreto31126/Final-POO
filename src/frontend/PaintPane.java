@@ -14,31 +14,38 @@ import javafx.scene.paint.Color;
 
 public class PaintPane extends BorderPane {
 	// BackEnd
-	CanvasState canvasState;
+	private final CanvasState canvasState;
 
 	// Canvas y relacionados
-	Canvas canvas = new Canvas(800, 600);
-	GraphicsContext gc = canvas.getGraphicsContext2D();
+	private final Canvas canvas = new Canvas(800, 600);
+	private final GraphicsContext gc = canvas.getGraphicsContext2D();
 
-	Color lineColor = Color.BLACK;
-	Color fillColor = Color.YELLOW;
+	private final Color lineColor = Color.BLACK;
+	private final Color fillColor = Color.YELLOW;
+	private Format<Color> format = new Format<Color>(Color.BLACK, Color.YELLOW, 1);
 
 	// Botones Barra Izquierda
-	ToggleButton selectionButton = new ToggleButton("Seleccionar");
-	ToggleButton rectangleButton = new ToggleButton("Rectángulo");
-	ToggleButton circleButton = new ToggleButton("Círculo");
-	ToggleButton squareButton = new ToggleButton("Cuadrado");
-	ToggleButton ellipseButton = new ToggleButton("Elipse");
-	ToggleButton deleteButton = new ToggleButton("Borrar");
+	private final ToggleButton selectionButton = new ToggleButton("Seleccionar");
+	private final ToggleButton rectangleButton = new ToggleButton("Rectángulo");
+	private final ToggleButton circleButton = new ToggleButton("Círculo");
+	private final ToggleButton squareButton = new ToggleButton("Cuadrado");
+	private final ToggleButton ellipseButton = new ToggleButton("Elipse");
+	private final ToggleButton deleteButton = new ToggleButton("Borrar");
 
-	// Dibujar una figura
-	Point startPoint;
+	/**
+	 * Punto de inicio de las acciones del mouse
+	 */
+	private Point startPoint;
 
-	// Seleccionar una figura
-	Figure selectedFigure;
+	/**
+	 * Figura seleccionada
+	 */
+	private Figure<Color> selectedFigure;
 
-	// StatusBar
-	StatusPane statusPane;
+	/**
+	 * StatusPane
+	 */
+	private StatusPane statusPane;
 
 	public PaintPane(CanvasState canvasState, StatusPane statusPane) {
 		this.canvasState = canvasState;
@@ -82,21 +89,27 @@ public class PaintPane extends BorderPane {
 				return;
 			}
 
-			Figure newFigure = null;
+			Painter<Color> rectPainter = (x, y, w, h, f, s) -> {
+				setBrush(f, s);
+				gc.fillRect(x, y, w, h);
+				gc.strokeRect(x, y, w, h);
+			};
+
+			Painter<Color> ovalPainter = (x, y, w, h, f, s) -> {
+				setBrush(f, s);
+				gc.fillOval(x, y, w, h);
+				gc.strokeOval(x, y, w, h);
+			};
+
+			Figure<Color> newFigure = null;
 			if (rectangleButton.isSelected()) {
-				newFigure = new Rectangle(startPoint, endPoint);
-			} else if (circleButton.isSelected()) {
-				double circleRadius = Math.abs(endPoint.x() - startPoint.x());
-				newFigure = new Circle(startPoint, circleRadius);
+				newFigure = new Rectangle<>(startPoint, endPoint, format, rectPainter);
 			} else if (squareButton.isSelected()) {
-				double size = Math.abs(endPoint.y() - startPoint.y());
-				newFigure = new Square(startPoint, size);
+				newFigure = new Square<>(startPoint, endPoint, format, rectPainter);
 			} else if (ellipseButton.isSelected()) {
-				Point centerPoint = new Point(Math.abs(endPoint.x() + startPoint.x()) / 2,
-						Math.abs((endPoint.y() + startPoint.y())) / 2);
-				double sMayorAxis = Math.abs(endPoint.x() - startPoint.x());
-				double sMinorAxis = Math.abs(endPoint.y() - startPoint.y());
-				newFigure = new Ellipse(centerPoint, sMayorAxis, sMinorAxis);
+				newFigure = new Ellipse<>(startPoint, endPoint, format, ovalPainter);
+			} else if (circleButton.isSelected()) {
+				newFigure = new Circle<>(startPoint, endPoint, format, ovalPainter);
 			} else {
 				return;
 			}
@@ -111,18 +124,13 @@ public class PaintPane extends BorderPane {
 			boolean found = false;
 
 			StringBuilder label = new StringBuilder();
-			for (Figure figure : canvasState.figures()) {
-				if (figureBelongs(figure, eventPoint)) {
-					found = true;
+			for (Figure<?> figure : canvasState.figures()) {
+				if (found = figure.contains(eventPoint)) {
 					label.append(figure.toString());
 				}
 			}
 
-			if (found) {
-				statusPane.updateStatus(label.toString());
-			} else {
-				statusPane.updateStatus(eventPoint.toString());
-			}
+			statusPane.updateStatus(found ? label.toString() : eventPoint.toString());
 		});
 
 		canvas.setOnMouseClicked(event -> {
@@ -131,8 +139,8 @@ public class PaintPane extends BorderPane {
 				boolean found = false;
 
 				StringBuilder label = new StringBuilder("Se seleccionó: ");
-				for (Figure figure : canvasState.figures()) {
-					if (figureBelongs(figure, eventPoint)) {
+				for (Figure<Color> figure : canvasState.figures()) {
+					if (figure.contains(eventPoint)) {
 						found = true;
 						selectedFigure = figure;
 						label.append(figure.toString());
@@ -153,32 +161,7 @@ public class PaintPane extends BorderPane {
 		canvas.setOnMouseDragged(event -> {
 			if (selectionButton.isSelected()) {
 				Point eventPoint = new Point(event.getX(), event.getY());
-
-				double diffX = (eventPoint.x() - startPoint.x()) / 100;
-				double diffY = (eventPoint.y() - startPoint.y()) / 100;
-				/** @TODO: non working code IN MASTER */
-				if (selectedFigure instanceof Rectangle) {
-					Rectangle rectangle = (Rectangle) selectedFigure;
-					rectangle.getTopLeft().x += diffX;
-					rectangle.getBottomRight().x += diffX;
-					rectangle.getTopLeft().y += diffY;
-					rectangle.getBottomRight().y += diffY;
-				} else if (selectedFigure instanceof Circle) {
-					Circle circle = (Circle) selectedFigure;
-					circle.getCenterPoint().x += diffX;
-					circle.getCenterPoint().y += diffY;
-				} else if (selectedFigure instanceof Square) {
-					Square square = (Square) selectedFigure;
-					square.getTopLeft().x += diffX;
-					square.getBottomRight().x += diffX;
-					square.getTopLeft().y += diffY;
-					square.getBottomRight().y += diffY;
-				} else if (selectedFigure instanceof Ellipse) {
-					Ellipse ellipse = (Ellipse) selectedFigure;
-					ellipse.getCenterPoint().x += diffX;
-					ellipse.getCenterPoint().y += diffY;
-				}
-
+				selectedFigure.move(startPoint, eventPoint);
 				redrawCanvas();
 			}
 		});
@@ -195,110 +178,17 @@ public class PaintPane extends BorderPane {
 		setRight(canvas);
 	}
 
-	void redrawCanvas() {
+	private void redrawCanvas() {
 		gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
 		for (Figure figure : canvasState.figures()) {
-			if (figure == selectedFigure) {
-				gc.setStroke(Color.RED);
-			} else {
-				gc.setStroke(lineColor);
-			}
-
-			gc.setFill(fillColor);
-
-			if (figure instanceof Rectangle) {
-				Rectangle rectangle = (Rectangle) figure;
-
-				gc.fillRect(
-						rectangle.getTopLeft().x(),
-						rectangle.getTopLeft().y(),
-						Math.abs(rectangle.getTopLeft().x() - rectangle.getBottomRight().x()),
-						Math.abs(rectangle.getTopLeft().y() - rectangle.getBottomRight().y()));
-
-				gc.strokeRect(
-						rectangle.getTopLeft().x(),
-						rectangle.getTopLeft().y(),
-						Math.abs(rectangle.getTopLeft().x() - rectangle.getBottomRight().x()),
-						Math.abs(rectangle.getTopLeft().y() - rectangle.getBottomRight().y()));
-			} else if (figure instanceof Circle) {
-				Circle circle = (Circle) figure;
-				double diameter = circle.getRadius() * 2;
-
-				gc.fillOval(
-						circle.getCenterPoint().x() - circle.getRadius(),
-						circle.getCenterPoint().y() - circle.getRadius(),
-						diameter,
-						diameter);
-
-				gc.strokeOval(
-						circle.getCenterPoint().x() - circle.getRadius(),
-						circle.getCenterPoint().y() - circle.getRadius(),
-						diameter,
-						diameter);
-			} else if (figure instanceof Square) {
-				Square square = (Square) figure;
-
-				gc.fillRect(
-						square.getTopLeft().x(),
-						square.getTopLeft().y(),
-						Math.abs(square.getTopLeft().x() - square.getBottomRight().x()),
-						Math.abs(square.getTopLeft().y() - square.getBottomRight().y()));
-
-				gc.strokeRect(
-						square.getTopLeft().x(),
-						square.getTopLeft().y(),
-						Math.abs(square.getTopLeft().x() - square.getBottomRight().x()),
-						Math.abs(square.getTopLeft().y() - square.getBottomRight().y()));
-			} else if (figure instanceof Ellipse) {
-				Ellipse ellipse = (Ellipse) figure;
-
-				gc.strokeOval(
-						ellipse.getCenterPoint().x() - (ellipse.getsMayorAxis() / 2),
-						ellipse.getCenterPoint().y() - (ellipse.getsMinorAxis() / 2),
-						ellipse.getsMayorAxis(),
-						ellipse.getsMinorAxis());
-
-				gc.fillOval(
-						ellipse.getCenterPoint().x() - (ellipse.getsMayorAxis() / 2),
-						ellipse.getCenterPoint().y() - (ellipse.getsMinorAxis() / 2),
-						ellipse.getsMayorAxis(),
-						ellipse.getsMinorAxis());
-			}
+			figure.draw(figure == selectedFigure);
 		}
 	}
 
-	boolean figureBelongs(Figure figure, Point eventPoint) {
-		boolean found = false;
-
-		if (figure instanceof Rectangle) {
-			Rectangle rectangle = (Rectangle) figure;
-
-			found = eventPoint.x() > rectangle.getTopLeft().x()
-					&& eventPoint.x() < rectangle.getBottomRight().x() &&
-					eventPoint.y() > rectangle.getTopLeft().y()
-					&& eventPoint.y() < rectangle.getBottomRight().y();
-		} else if (figure instanceof Circle) {
-			Circle circle = (Circle) figure;
-
-			found = Math.sqrt(Math.pow(circle.getCenterPoint().x() - eventPoint.x(), 2) +
-					Math.pow(circle.getCenterPoint().y() - eventPoint.y(), 2)) < circle.getRadius();
-		} else if (figure instanceof Square) {
-			Square square = (Square) figure;
-
-			found = eventPoint.x() > square.getTopLeft().x() && eventPoint.x() < square.getBottomRight().x()
-					&&
-					eventPoint.y() > square.getTopLeft().y()
-					&& eventPoint.y() < square.getBottomRight().y();
-		} else if (figure instanceof Ellipse) {
-			Ellipse ellipse = (Ellipse) figure;
-
-			// Nota: Fórmula aproximada. No es necesario corregirla.
-			found = ((Math.pow(eventPoint.x() - ellipse.getCenterPoint().x(), 2)
-					/ Math.pow(ellipse.getsMayorAxis(), 2)) +
-					(Math.pow(eventPoint.y() - ellipse.getCenterPoint().y(), 2)
-							/ Math.pow(ellipse.getsMinorAxis(), 2))) <= 0.30;
-		}
-		return found;
+	private void setBrush(Format<Color> format, boolean selected) {
+		gc.setFill(format.getFillColor());
+		gc.setStroke(selected ? Color.RED : format.getStrokeColor());
+		gc.setLineWidth(format.getStrokeSize());
 	}
 }
