@@ -10,16 +10,22 @@ public class Ellipse<Color> implements Figure<Color> {
      * Represents the vertical axis of the ellipse.
      */
     private final double sMinorAxis;
+    private final int z;
     private final Format<Color> format;
     private final Painter<Color> painter;
 
     private Point centerPoint;
 
-    public Ellipse(Point centerPoint, double sMayorAxis, double sMinorAxis, Format<Color> format, Painter<Color> painter) {
-        this.centerPoint = centerPoint;
-        this.sMayorAxis = sMayorAxis;
-        this.sMinorAxis = sMinorAxis;
-        this.format = format;
+    public Ellipse(Point startPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter) {
+
+        Point diffPoint = endPoint.diff(startPoint);
+        Point addPoint = endPoint.add(startPoint);
+
+        this.centerPoint = new Point(addPoint.x() / 2, addPoint.y() / 2);
+        this.sMayorAxis = Math.abs(diffPoint.x());
+        this.sMinorAxis = Math.abs(diffPoint.y());
+        this.z = z;
+        this.format = new Format<>(format);
         this.painter = painter;
     }
 
@@ -36,6 +42,11 @@ public class Ellipse<Color> implements Figure<Color> {
     }
 
     @Override
+    public int getZ() {
+        return z;
+    }
+
+    @Override
     public Format<Color> getFormat() {
         return format;
     }
@@ -44,9 +55,7 @@ public class Ellipse<Color> implements Figure<Color> {
     public void draw(boolean selected) {
         double x = centerPoint.x()- (sMayorAxis / 2);
         double y = centerPoint.y() - (sMinorAxis / 2);
-        double height = sMayorAxis;
-		double width = sMinorAxis;
-        painter.paint(x, y, width, height, format, selected);
+        painter.paint(x, y, sMayorAxis, sMinorAxis, format, selected);
     }
 
     @Override
