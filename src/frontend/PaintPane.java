@@ -199,6 +199,7 @@ public class PaintPane extends BorderPane {
 
 		slider.valueProperty().addListener((observable, oldValue, newValue) -> {
 			this.format.setStrokeSize(newValue.intValue());
+			redrawCanvas();
 		});
 
 		return slider;
@@ -211,12 +212,14 @@ public class PaintPane extends BorderPane {
 		colorPicker[0].setPrefWidth(100);
 		colorPicker[0].setOnAction(event -> {
 			this.format.setFillColor(colorPicker[0].getValue());
+			redrawCanvas();
 		});
 
 		colorPicker[1] = new ColorPicker(this.format.getStrokeColor());
 		colorPicker[1].setPrefWidth(100);
 		colorPicker[1].setOnAction(event -> {
 			this.format.setStrokeColor(colorPicker[1].getValue());
+			redrawCanvas();
 		});
 
 		return colorPicker;
