@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import backend.CanvasState;
 import backend.model.*;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
@@ -262,6 +263,7 @@ public class PaintPane extends BorderPane {
 		menu.setPadding(new Insets(5));
 		menu.setStyle("-fx-background-color: #999");
 		menu.setPrefHeight(30);
+		menu.setAlignment(Pos.CENTER);
 
 		for (Node button : menu.getChildren()) {
 			button.setCursor(Cursor.HAND);
