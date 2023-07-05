@@ -9,6 +9,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Cursor;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.MouseEvent;
@@ -101,9 +102,11 @@ public class PaintPane extends BorderPane {
 
 	private VBox leftMenu() {
 		List<ToggleButton> toggleButtons = leftMenuToggleButtons();
+		Slider slider = leftMenuSlider();
 
 		VBox buttonsBox = new VBox(10);
 		buttonsBox.getChildren().addAll(toggleButtons);
+		buttonsBox.getChildren().add(slider);
 		buttonsBox.setPadding(new Insets(5));
 		buttonsBox.setStyle("-fx-background-color: #999");
 		buttonsBox.setPrefWidth(100);
@@ -145,6 +148,24 @@ public class PaintPane extends BorderPane {
 		});
 
 		return buttons;
+	}
+
+	private Slider leftMenuSlider() {
+		Slider slider = new Slider(0, 50, 1);
+		slider.setShowTickMarks(true);
+		slider.setShowTickLabels(true);
+		slider.setMajorTickUnit(10);
+		slider.setMinorTickCount(1);
+		slider.setBlockIncrement(1);
+		slider.setSnapToTicks(true);
+		slider.setPrefWidth(100);
+
+		slider.valueProperty().addListener((observable, oldValue, newValue) -> {
+			this.format.setStrokeSize(newValue.intValue());
+			redrawCanvas();
+		});
+
+		return slider;
 	}
 
 	// #endregion
