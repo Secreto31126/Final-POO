@@ -24,7 +24,25 @@ public record Point(double x, double y) {
      * @return The sum of the two points.
      */
     public Point add(double n) {
-        return new Point(x() + n, y() + n);
+        return add(new Point(n, n));
+    }
+
+    /**
+     * Calculates the absolute value of a point.
+     * 
+     * @return The absolute value of the point.
+     */
+    public Point abs() {
+        return new Point(Math.abs(x()), Math.abs(y()));
+    }
+
+    /**
+     * Negates a point
+     * 
+     * @return The negated point.
+     */
+    public Point neg() {
+        return new Point(-x(), -y());
     }
 
     /**
@@ -34,7 +52,7 @@ public record Point(double x, double y) {
      * @return The difference of the two points.
      */
     public Point diff(Point other) {
-        return new Point(x() - other.x(), y() - other.y());
+        return add(other.neg());
     }
 
     /**
@@ -47,6 +65,27 @@ public record Point(double x, double y) {
     public Point diffAbs(Point other) {
         Point diffPoint = diff(other);
         return new Point(Math.abs(diffPoint.x()), Math.abs(diffPoint.y()));
+    }
+
+    /**
+     * Multiplies a point by a double.
+     * 
+     * @param n The amount to multiply by.
+     * @return The product of the point and the double.
+     */
+    public Point prod(double n) {
+        return new Point(x() * n, y() * n);
+    }
+
+    /**
+     * Divides a point by a double.
+     * 
+     * @apiNote Throws standard division by zero exception.
+     * @param n The amount to divide by.
+     * @return The divided point.
+     */
+    public Point div(double n) {
+        return prod(1 / n);
     }
 
     /**
