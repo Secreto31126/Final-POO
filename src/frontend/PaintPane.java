@@ -295,7 +295,7 @@ public class PaintPane extends BorderPane {
 	private void redrawCanvas() {
 		gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-		for (Figure<Color> figure : canvasState) {
+		for (Figure<Color> figure : canvasState.getFigures(indexer.getActiveIndexes())) {
 			figure.draw(figure == selectedFigure);
 		}
 	}

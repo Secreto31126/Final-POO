@@ -6,6 +6,7 @@ import backend.model.Point;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Stream;
@@ -43,13 +44,16 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
-     * Iterate only through the figures with the given z-indexs.
+     * Get only the figures with the given z-indexs.
      * 
-     * @param z_include The z-indexs to include.
-     * @return The iterator.
+     * @return The figures list.
      */
-    public Iterator<Figure<Color>> iterator(List<Integer> z_include) {
-        return getFigures(z_include).iterator();
+    public List<Figure<Color>> getFigures(Set<Integer> z) {
+        return hash.entrySet().stream()
+                .filter(e -> z.contains(e.getKey()))
+                .map(e -> e.getValue())
+                .flatMap(List::stream)
+                .toList();
     }
 
     /**
@@ -93,18 +97,5 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      */
     private List<Figure<Color>> getFigures() {
         return stream().toList();
-    }
-
-    /**
-     * Get only the figures with the given z-indexs.
-     * 
-     * @return The figures list.
-     */
-    private List<Figure<Color>> getFigures(List<Integer> z) {
-        return hash.entrySet().stream()
-                .filter(e -> z.contains(e.getKey()))
-                .map(e -> e.getValue())
-                .flatMap(List::stream)
-                .toList();
     }
 }
