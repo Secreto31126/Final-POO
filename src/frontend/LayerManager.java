@@ -19,7 +19,7 @@ public class LayerManager implements Iterable<LayerManager.Layer> {
      */
     public LayerManager(List<Integer> allIndexes) {
         this.allLayers = new HashSet<>(allIndexes.stream().map(Layer::new).toList());
-        this.activeLayers = this.allLayers;
+        this.activeLayers = new HashSet<>(this.allLayers);
     }
 
     public Layer getLayer() {
