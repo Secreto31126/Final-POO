@@ -4,9 +4,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.layout.HBox;
-
 public class Indexer {
     private final Set<Integer> allIndexes;
     private final Set<Integer> activeIndexes;
@@ -50,26 +47,6 @@ public class Indexer {
 
     public Set<Integer> getActiveIndexes() {
         return activeIndexes;
-    }
-
-    public ChoiceBox<Integer> getChoiceBox() {
-        ChoiceBox<Integer> indexButton = new ChoiceBox<>();
-
-        for (int i : getAllIndexes()) {
-            indexButton.getItems().add(i);
-        }
-
-        return indexButton;
-    }
-
-    public HBox getCheckBox() {
-        HBox hBox = new HBox();
-        for (int i : getAllIndexes()) {
-            ChoiceBox<Integer> indexButton = new ChoiceBox<>();
-            indexButton.setOnAction(e -> toogleIndex(i));
-            indexButton.getItems().add(i);
-        }
-        return hBox;
     }
 
     private void throwIfIllegalIndex(int i) {
