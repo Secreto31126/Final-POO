@@ -6,7 +6,6 @@ import backend.model.Point;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Stream;
@@ -55,14 +54,13 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
-     * Get any figure that contains the point.
+     * Get the highest z-index figure that contains the point.
      * 
      * @param p The point to check.
      * @return The figure that contains the point, or null if none.
      */
     public Figure<Color> getAny(Point p) {
-        Optional<Figure<Color>> stm = figureContains(p).findAny();
-        return stm.isPresent() ? stm.get() : null;
+        return figureContains(p).reduce((f, s) -> s).orElse(null);
     }
 
     private Stream<Figure<Color>> stream() {
