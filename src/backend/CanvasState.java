@@ -4,9 +4,9 @@ import backend.model.Figure;
 import backend.model.Point;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Stream;
@@ -46,11 +46,15 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     /**
      * Get only the figures with the given z-indexs.
      * 
+     * Since we only need the method contains to filter,
+     * we can use any collection.
+     * 
+     * @param z The z-indexs to get.
      * @return The figures list.
      */
-    public List<Figure<Color>> getFigures(Set<Integer> z) {
+    public List<Figure<Color>> getFigures(Collection<Integer> z) {
         return hash.entrySet().stream()
-                .filter(e -> z.contains(e.getKey()))
+                .filter(e -> z.contains(e.getKey())) // Future me: The e.getKey() prevents you from doing z::contains
                 .map(e -> e.getValue())
                 .flatMap(List::stream)
                 .toList();
