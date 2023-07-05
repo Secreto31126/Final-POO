@@ -92,8 +92,6 @@ public class PaintPane extends BorderPane {
 			mouseDrag(eventToPoint(event));
 		});
 
-		// #endregion
-
 		return canvas;
 	}
 
