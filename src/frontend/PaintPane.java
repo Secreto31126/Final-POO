@@ -241,7 +241,6 @@ public class PaintPane extends BorderPane {
 
 		indexButton.setValue(indexer.getLayer());
 		indexButton.setOnAction(event -> {
-			System.out.println(indexButton.getValue());
 			indexer.setIndex(indexButton.getValue());
 		});
 
