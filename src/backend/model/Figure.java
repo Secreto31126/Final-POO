@@ -1,6 +1,14 @@
 package backend.model;
 
 public interface Figure<Color> {
+    /**
+     * Functional interface to create a figure.
+     */
+    @FunctionalInterface
+    interface FigureFactory {
+        <Color> Figure<Color> create(Point startPoint, Point endPoint, int z, Format<Color> format,
+                Painter<Color> painter);
+    }
 
     /**
      * Get the layer of the figure.
