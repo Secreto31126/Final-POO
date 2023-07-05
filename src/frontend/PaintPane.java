@@ -118,7 +118,7 @@ public class PaintPane extends BorderPane {
 		List<ToggleButton> toggleButtons = leftMenuToggleButtons();
 		List<Button> buttons = leftMenuButtons();
 		Slider slider = leftMenuSlider();
-		ColorPicker[] colorPickers = leftMenuColorPicker();
+		List<ColorPicker> colorPickers = leftMenuColorPicker();
 		ChoiceBox<LayerManager.Layer> choiceBox = leftMenuChoiceBox();
 
 		// Appends
@@ -210,24 +210,24 @@ public class PaintPane extends BorderPane {
 		return slider;
 	}
 
-	ColorPicker[] leftMenuColorPicker() {
-		ColorPicker[] colorPicker = new ColorPicker[2];
+	private List<ColorPicker> leftMenuColorPicker() {
+		ArrayList<ColorPicker> colorPicker = new ArrayList<>();
 
-		colorPicker[0] = new ColorPicker(this.format.getFillColor());
-		colorPicker[0].setPrefWidth(100);
-		colorPicker[0].setOnAction(event -> {
-			this.format.setFillColor(colorPicker[0].getValue());
+		ColorPicker inner = new ColorPicker(this.format.getFillColor());
+		inner.setOnAction(event -> {
+			this.format.setFillColor(inner.getValue());
 			ifSelectedSetFormat(format);
 			redrawCanvas();
 		});
+		colorPicker.add(inner);
 
-		colorPicker[1] = new ColorPicker(this.format.getStrokeColor());
-		colorPicker[1].setPrefWidth(100);
-		colorPicker[1].setOnAction(event -> {
-			this.format.setStrokeColor(colorPicker[1].getValue());
+		ColorPicker outer = new ColorPicker(this.format.getStrokeColor());
+		outer.setOnAction(event -> {
+			this.format.setStrokeColor(outer.getValue());
 			ifSelectedSetFormat(format);
 			redrawCanvas();
 		});
+		colorPicker.add(outer);
 
 		return colorPicker;
 	}
