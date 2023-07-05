@@ -15,7 +15,7 @@ public interface Figure<Color> {
     /**
      * Draw the figure.
      * 
-     * @param selected indicates whether the figure should be highlighted. 
+     * @param selected indicates whether the figure should be highlighted.
      */
     void draw(boolean selected);
 
@@ -23,7 +23,7 @@ public interface Figure<Color> {
      * Move the figure.
      * 
      * @param startPoint the initial position of the figure.
-     * @param endPoint the final position of the figure.
+     * @param endPoint   the final position of the figure.
      */
     default void move(Point startPoint, Point endPoint) {
         move(startPoint.diff(endPoint));
