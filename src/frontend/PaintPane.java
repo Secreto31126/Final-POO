@@ -7,6 +7,7 @@ import backend.CanvasState;
 import backend.model.*;
 import javafx.geometry.Insets;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
@@ -85,7 +86,8 @@ public class PaintPane extends BorderPane {
 
 	private Canvas canvas(StatusPane statusPane) {
 		canvas.setOnMousePressed(event -> {
-			startPoint = eventToPoint(event);
+			registerPoint(eventToPoint(event));
+			mouseSelection(startPoint, statusPane);
 		});
 
 		canvas.setOnMouseReleased(event -> {
@@ -93,7 +95,6 @@ public class PaintPane extends BorderPane {
 		});
 
 		canvas.setOnMouseClicked(event -> {
-			mouseSelection(eventToPoint(event), statusPane);
 		});
 
 		canvas.setOnMouseMoved(event -> {
@@ -113,18 +114,22 @@ public class PaintPane extends BorderPane {
 
 	private VBox leftMenu() {
 		List<ToggleButton> toggleButtons = leftMenuToggleButtons();
-		Button button = leftMenuButton();
+		List<Button> buttons = leftMenuButtons();
 		Slider slider = leftMenuSlider();
 		ColorPicker[] colorPickers = leftMenuColorPicker();
 
 		VBox buttonsBox = new VBox(10);
 		buttonsBox.getChildren().addAll(toggleButtons);
-		buttonsBox.getChildren().add(button);
+		buttonsBox.getChildren().addAll(buttons);
 		buttonsBox.getChildren().add(slider);
 		buttonsBox.getChildren().addAll(colorPickers);
 		buttonsBox.setPadding(new Insets(5));
 		buttonsBox.setStyle("-fx-background-color: #999");
 		buttonsBox.setPrefWidth(100);
+
+		for (Node button : buttonsBox.getChildren()) {
+			button.setCursor(Cursor.HAND);
+		}
 
 		return buttonsBox;
 	}
@@ -137,21 +142,10 @@ public class PaintPane extends BorderPane {
 
 		buttons.addAll(figureButtons.getButtons());
 
-		ToggleButton deleteButton = new ToggleButton("Borrar");
-		deleteButton.setOnAction(event -> {
-			if (selectedFigure != null) {
-				canvasState.deleteFigure(selectedFigure);
-				selectedFigure = null;
-				redrawCanvas();
-			}
-		});
-		buttons.add(deleteButton);
-
 		ToggleGroup group = new ToggleGroup();
 		for (ToggleButton tool : buttons) {
 			tool.setMinWidth(90);
 			tool.setToggleGroup(group);
-			tool.setCursor(Cursor.HAND);
 		}
 
 		group.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
@@ -161,21 +155,33 @@ public class PaintPane extends BorderPane {
 		return buttons;
 	}
 
-	private Button leftMenuButton() {
-		Button button = new Button("Copiar Formato");
-		button.setPrefWidth(100);
-		button.setMinWidth(90);
-		button.setCursor(Cursor.HAND);
+	private List<Button> leftMenuButtons() {
+		List<Button> buttons = new ArrayList<>();
 
-		button.setOnAction(event -> {
+		Button deleteButton = new Button("Borrar");
+		deleteButton.setOnAction(event -> {
 			if (selectedFigure != null) {
-				System.out.println("Copiando formato de " + selectedFigure.toString());
+				canvasState.deleteFigure(selectedFigure);
+				resetSelection();
+				redrawCanvas();
+			}
+		});
+		buttons.add(deleteButton);
+
+		Button copyButton = new Button("Copiar Formato");
+		copyButton.setOnAction(event -> {
+			if (selectedFigure != null) {
 				this.format = new Format<>(selectedFigure.getFormat());
 				copyMode = true;
 			}
 		});
+		buttons.add(copyButton);
 
-		return button;
+		for (Button btn : buttons) {
+			btn.setMinWidth(90);
+		}
+
+		return buttons;
 	}
 
 	private Slider leftMenuSlider() {
@@ -234,7 +240,7 @@ public class PaintPane extends BorderPane {
 			canvasState.addFigure(newFigure);
 		}
 
-		startPoint = null;
+		resetPoint();
 		redrawCanvas();
 	}
 
@@ -246,7 +252,6 @@ public class PaintPane extends BorderPane {
 
 			if (selectedFigure != null) {
 				if (copyMode) {
-					System.out.println("Copiando formato a " + selectedFigure.toString());
 					selectedFigure.setFormat(format);
 					copyMode = false;
 				}
@@ -259,7 +264,7 @@ public class PaintPane extends BorderPane {
 			statusPane.updateStatus(str);
 			redrawCanvas();
 		} else {
-			selectedFigure = null;
+			resetSelection();
 		}
 	}
 
@@ -273,9 +278,9 @@ public class PaintPane extends BorderPane {
 	}
 
 	private void mouseDrag(Point eventPoint) {
-		if (selectedFigure != null) {
+		if (selectionMode && selectedFigure != null) {
 			selectedFigure.move(startPoint, eventPoint);
-			startPoint = eventPoint;
+			registerPoint(eventPoint);
 			redrawCanvas();
 		}
 	}
@@ -294,6 +299,18 @@ public class PaintPane extends BorderPane {
 
 	private Point eventToPoint(MouseEvent event) {
 		return new Point(event.getX(), event.getY());
+	}
+
+	private void registerPoint(Point point) {
+		startPoint = point;
+	}
+
+	private void resetPoint() {
+		startPoint = null;
+	}
+
+	private void resetSelection() {
+		selectedFigure = null;
 	}
 
 	// #endregion
