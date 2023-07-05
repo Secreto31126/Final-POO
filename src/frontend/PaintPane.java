@@ -79,7 +79,7 @@ public class PaintPane extends BorderPane {
 
 		setLeft(leftMenu());
 		setRight(canvas());
-		setBottom(null);
+		setBottom(bottomMenu());
 		setTop(null);
 	}
 
@@ -252,11 +252,38 @@ public class PaintPane extends BorderPane {
 	// #region Bottom Menu
 
 	private HBox bottomMenu() {
-		HBox bottomMenu = new HBox(10);
-		bottomMenu.setPadding(new Insets(5));
-		bottomMenu.setStyle("-fx-background-color: #999");
+		List<CheckBox> checkBoxs = bottomMenuCheckBoxs();
 
-		return bottomMenu;
+		// Appends
+		HBox menu = new HBox(10);
+		menu.getChildren().addAll(checkBoxs);
+
+		// CSS
+		menu.setPadding(new Insets(5));
+		menu.setStyle("-fx-background-color: #999");
+		menu.setPrefHeight(30);
+
+		for (Node button : menu.getChildren()) {
+			button.setCursor(Cursor.HAND);
+		}
+
+		return menu;
+	}
+
+	private List<CheckBox> bottomMenuCheckBoxs() {
+		List<CheckBox> checkBoxs = new ArrayList<>();
+
+		for (LayerManager.Layer l : indexer) {
+			CheckBox checkBox = new CheckBox(l.toString());
+			checkBox.setSelected(true);
+			checkBox.setOnAction(event -> {
+				indexer.toggleLayer(l);
+				redrawCanvas();
+			});
+			checkBoxs.add(checkBox);
+		}
+
+		return checkBoxs;
 	}
 
 	// #endregion
