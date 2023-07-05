@@ -37,7 +37,7 @@ public class PaintPane extends BorderPane {
 	/**
 	 * Index manager
 	 */
-	private final Indexer indexer = new Indexer(Arrays.asList(0, 1, 2));
+	private final LayerManager indexer = new LayerManager(Arrays.asList(0, 1, 2));
 
 	/**
 	 * The currently selected figure format.
@@ -238,7 +238,7 @@ public class PaintPane extends BorderPane {
 			return;
 		}
 
-		Figure<Color> newFigure = figureButtons.createFigure(gc, startPoint, endPoint, indexer.getIndex(), format);
+		Figure<Color> newFigure = figureButtons.createFigure(gc, startPoint, endPoint, indexer.getLayer(), format);
 		if (newFigure != null) {
 			canvasState.addFigure(newFigure);
 		}
