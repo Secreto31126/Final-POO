@@ -183,6 +183,8 @@ public class PaintPane extends BorderPane {
 
 			statusPane.updateStatus(str);
 			redrawCanvas();
+		} else {
+			selectedFigure = null;
 		}
 	}
 
