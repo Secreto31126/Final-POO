@@ -9,6 +9,8 @@ import javafx.geometry.Insets;
 import javafx.scene.Cursor;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -18,6 +20,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
 public class PaintPane extends BorderPane {
+	// #region Inner variables
+
 	// BackEnd
 	private final CanvasState<Color> canvasState;
 
@@ -41,6 +45,11 @@ public class PaintPane extends BorderPane {
 	private boolean selectionMode;
 
 	/**
+	 * Wether copy mode is active
+	 */
+	private boolean copyMode;
+
+	/**
 	 * Punto de inicio de las acciones del mouse
 	 */
 	private Point startPoint;
@@ -54,6 +63,8 @@ public class PaintPane extends BorderPane {
 	 * Z-index de la figura
 	 */
 	private int z = 0;
+
+	// #endregion
 
 	/**
 	 * Create a new PaintPane.
@@ -102,11 +113,15 @@ public class PaintPane extends BorderPane {
 
 	private VBox leftMenu() {
 		List<ToggleButton> toggleButtons = leftMenuToggleButtons();
+		Button button = leftMenuButton();
 		Slider slider = leftMenuSlider();
+		ColorPicker[] colorPickers = leftMenuColorPicker();
 
 		VBox buttonsBox = new VBox(10);
 		buttonsBox.getChildren().addAll(toggleButtons);
+		buttonsBox.getChildren().add(button);
 		buttonsBox.getChildren().add(slider);
+		buttonsBox.getChildren().addAll(colorPickers);
 		buttonsBox.setPadding(new Insets(5));
 		buttonsBox.setStyle("-fx-background-color: #999");
 		buttonsBox.setPrefWidth(100);
@@ -117,24 +132,20 @@ public class PaintPane extends BorderPane {
 	private List<ToggleButton> leftMenuToggleButtons() {
 		List<ToggleButton> buttons = new ArrayList<>();
 
-		ToggleButton selectionButton = new Button("Seleccionar");
+		ToggleButton selectionButton = new ToggleButton("Seleccionar");
 		buttons.add(selectionButton);
 
 		buttons.addAll(figureButtons.getButtons());
 
-		buttons.add(new Button("Borrar", event -> {
+		ToggleButton deleteButton = new ToggleButton("Borrar");
+		deleteButton.setOnAction(event -> {
 			if (selectedFigure != null) {
 				canvasState.deleteFigure(selectedFigure);
 				selectedFigure = null;
 				redrawCanvas();
 			}
-		}));
-
-		buttons.add(new Button("Copiar Formato", event -> {
-			if (selectedFigure != null) {
-				this.format = new Format<>(selectedFigure.getFormat());
-			}
-		}));
+		});
+		buttons.add(deleteButton);
 
 		ToggleGroup group = new ToggleGroup();
 		for (ToggleButton tool : buttons) {
@@ -148,6 +159,23 @@ public class PaintPane extends BorderPane {
 		});
 
 		return buttons;
+	}
+
+	private Button leftMenuButton() {
+		Button button = new Button("Copiar Formato");
+		button.setPrefWidth(100);
+		button.setMinWidth(90);
+		button.setCursor(Cursor.HAND);
+
+		button.setOnAction(event -> {
+			if (selectedFigure != null) {
+				System.out.println("Copiando formato de " + selectedFigure.toString());
+				this.format = new Format<>(selectedFigure.getFormat());
+				copyMode = true;
+			}
+		});
+
+		return button;
 	}
 
 	private Slider leftMenuSlider() {
@@ -166,6 +194,26 @@ public class PaintPane extends BorderPane {
 		});
 
 		return slider;
+	}
+
+	ColorPicker[] leftMenuColorPicker() {
+		ColorPicker[] colorPicker = new ColorPicker[2];
+
+		colorPicker[0] = new ColorPicker(this.format.getFillColor());
+		colorPicker[0].setPrefWidth(100);
+		colorPicker[0].setOnAction(event -> {
+			this.format.setFillColor(colorPicker[0].getValue());
+			redrawCanvas();
+		});
+
+		colorPicker[1] = new ColorPicker(this.format.getStrokeColor());
+		colorPicker[1].setPrefWidth(100);
+		colorPicker[1].setOnAction(event -> {
+			this.format.setStrokeColor(colorPicker[1].getValue());
+			redrawCanvas();
+		});
+
+		return colorPicker;
 	}
 
 	// #endregion
@@ -197,6 +245,12 @@ public class PaintPane extends BorderPane {
 			String str = "Ninguna figura encontrada";
 
 			if (selectedFigure != null) {
+				if (copyMode) {
+					System.out.println("Copiando formato a " + selectedFigure.toString());
+					selectedFigure.setFormat(format);
+					copyMode = false;
+				}
+
 				StringBuilder label = new StringBuilder("Se seleccionó: ");
 				label.append(selectedFigure.toString());
 				str = label.toString();
