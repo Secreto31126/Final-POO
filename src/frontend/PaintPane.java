@@ -15,6 +15,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
@@ -117,12 +118,14 @@ public class PaintPane extends BorderPane {
 		List<Button> buttons = leftMenuButtons();
 		Slider slider = leftMenuSlider();
 		ColorPicker[] colorPickers = leftMenuColorPicker();
+		ChoiceBox<LayerManager.Layer> choiceBox = leftMenuChoiceBox();
 
 		VBox buttonsBox = new VBox(10);
 		buttonsBox.getChildren().addAll(toggleButtons);
 		buttonsBox.getChildren().addAll(buttons);
 		buttonsBox.getChildren().add(slider);
 		buttonsBox.getChildren().addAll(colorPickers);
+		buttonsBox.getChildren().add(choiceBox);
 		buttonsBox.setPadding(new Insets(5));
 		buttonsBox.setStyle("-fx-background-color: #999");
 		buttonsBox.setPrefWidth(100);
@@ -223,6 +226,34 @@ public class PaintPane extends BorderPane {
 		});
 
 		return colorPicker;
+	}
+
+	private ChoiceBox<LayerManager.Layer> leftMenuChoiceBox() {
+		ChoiceBox<LayerManager.Layer> indexButton = new ChoiceBox<>();
+
+		for (LayerManager.Layer i : indexer) {
+			indexButton.getItems().add(i);
+		}
+
+		indexButton.setValue(indexer.getLayer());
+		indexButton.setOnAction(event -> {
+			System.out.println(indexButton.getValue());
+			indexer.setIndex(indexButton.getValue());
+		});
+
+		return indexButton;
+	}
+
+	// #endregion
+
+	// #region Bottom Menu
+
+	private HBox bottomMenu() {
+		HBox bottomMenu = new HBox(10);
+		bottomMenu.setPadding(new Insets(5));
+		bottomMenu.setStyle("-fx-background-color: #999");
+
+		return bottomMenu;
 	}
 
 	// #endregion
