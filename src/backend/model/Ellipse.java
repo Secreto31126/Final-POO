@@ -17,28 +17,15 @@ public class Ellipse<Color> implements Figure<Color> {
     private Point centerPoint;
 
     public Ellipse(Point startPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter) {
-
         Point diffPoint = endPoint.diff(startPoint);
         Point addPoint = endPoint.add(startPoint);
 
-        this.centerPoint = new Point(addPoint.x() / 2, addPoint.y() / 2);
+        this.centerPoint = addPoint.div(2);
         this.sMayorAxis = Math.abs(diffPoint.x());
         this.sMinorAxis = Math.abs(diffPoint.y());
         this.z = z;
         this.format = new Format<>(format);
         this.painter = painter;
-    }
-
-    public Point getCenterPoint() {
-        return centerPoint;
-    }
-
-    public double getsMayorAxis() {
-        return sMayorAxis;
-    }
-
-    public double getsMinorAxis() {
-        return sMinorAxis;
     }
 
     @Override
@@ -53,7 +40,7 @@ public class Ellipse<Color> implements Figure<Color> {
 
     @Override
     public void draw(boolean selected) {
-        double x = centerPoint.x()- (sMayorAxis / 2);
+        double x = centerPoint.x() - (sMayorAxis / 2);
         double y = centerPoint.y() - (sMinorAxis / 2);
         painter.paint(x, y, sMayorAxis, sMinorAxis, format, selected);
     }
@@ -66,7 +53,7 @@ public class Ellipse<Color> implements Figure<Color> {
     @Override
     public boolean contains(double x, double y) {
         return ((Math.pow(x - centerPoint.x(), 2) / Math.pow(sMayorAxis, 2)) +
-        (Math.pow(y - centerPoint.y(), 2) / Math.pow(sMinorAxis, 2))) <= 0.30;
+                (Math.pow(y - centerPoint.y(), 2) / Math.pow(sMinorAxis, 2))) <= 0.30;
     }
 
     @Override
@@ -74,4 +61,15 @@ public class Ellipse<Color> implements Figure<Color> {
         return String.format("Elipse [Centro: %s, DMayor: %.2f, DMenor: %.2f]", centerPoint, sMayorAxis, sMinorAxis);
     }
 
+    protected Point getCenterPoint() {
+        return centerPoint;
+    }
+
+    protected double getsMayorAxis() {
+        return sMayorAxis;
+    }
+
+    protected double getsMinorAxis() {
+        return sMinorAxis;
+    }
 }
