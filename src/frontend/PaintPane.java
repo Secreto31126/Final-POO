@@ -14,15 +14,13 @@ import javafx.scene.paint.Color;
 
 public class PaintPane extends BorderPane {
 	// BackEnd
-	private final CanvasState canvasState;
+	private final CanvasState<Color> canvasState;
 
 	// Canvas y relacionados
 	private final Canvas canvas = new Canvas(800, 600);
 	private final GraphicsContext gc = canvas.getGraphicsContext2D();
 
-	private final Color lineColor = Color.BLACK;
-	private final Color fillColor = Color.YELLOW;
-	private Format<Color> format = new Format<Color>(Color.BLACK, Color.YELLOW, 1);
+	private final Format<Color> format = new Format<Color>(Color.YELLOW, Color.BLACK, 1);
 
 	// Botones Barra Izquierda
 	private final ToggleButton selectionButton = new ToggleButton("Seleccionar");
@@ -43,13 +41,18 @@ public class PaintPane extends BorderPane {
 	private Figure<Color> selectedFigure;
 
 	/**
+	 * Z-index de la figura
+	 */
+	private int z = 0;
+
+	/**
 	 * StatusPane
 	 */
-	private StatusPane statusPane;
+	// private StatusPane statusPane;
 
-	public PaintPane(CanvasState canvasState, StatusPane statusPane) {
+	public PaintPane(CanvasState<Color> canvasState, StatusPane statusPane) {
 		this.canvasState = canvasState;
-		this.statusPane = statusPane;
+		// this.statusPane = statusPane;
 
 		ToggleButton[] toolsArr = {
 				selectionButton,
@@ -103,13 +106,13 @@ public class PaintPane extends BorderPane {
 
 			Figure<Color> newFigure = null;
 			if (rectangleButton.isSelected()) {
-				newFigure = new Rectangle<>(startPoint, endPoint, format, rectPainter);
+				newFigure = new Rectangle<>(startPoint, endPoint, z, format, rectPainter);
 			} else if (squareButton.isSelected()) {
-				newFigure = new Square<>(startPoint, endPoint, format, rectPainter);
+				newFigure = new Square<>(startPoint, endPoint, z, format, rectPainter);
 			} else if (ellipseButton.isSelected()) {
-				newFigure = new Ellipse<>(startPoint, endPoint, format, ovalPainter);
+				newFigure = new Ellipse<>(startPoint, endPoint, z, format, ovalPainter);
 			} else if (circleButton.isSelected()) {
-				newFigure = new Circle<>(startPoint, endPoint, format, ovalPainter);
+				newFigure = new Circle<>(startPoint, endPoint, z, format, ovalPainter);
 			} else {
 				return;
 			}
@@ -124,7 +127,7 @@ public class PaintPane extends BorderPane {
 			boolean found = false;
 
 			StringBuilder label = new StringBuilder();
-			for (Figure<?> figure : canvasState.figures()) {
+			for (Figure<?> figure : canvasState) {
 				if (found = figure.contains(eventPoint)) {
 					label.append(figure.toString());
 				}
@@ -139,7 +142,7 @@ public class PaintPane extends BorderPane {
 				boolean found = false;
 
 				StringBuilder label = new StringBuilder("Se seleccionó: ");
-				for (Figure<Color> figure : canvasState.figures()) {
+				for (Figure<Color> figure : canvasState) {
 					if (figure.contains(eventPoint)) {
 						found = true;
 						selectedFigure = figure;
@@ -181,7 +184,7 @@ public class PaintPane extends BorderPane {
 	private void redrawCanvas() {
 		gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-		for (Figure figure : canvasState.figures()) {
+		for (Figure<Color> figure : canvasState) {
 			figure.draw(figure == selectedFigure);
 		}
 	}
