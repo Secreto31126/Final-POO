@@ -80,9 +80,9 @@ public class LayerManager implements Iterable<LayerManager.Layer> {
         return getActiveLayers().stream().map(Layer::i).collect(Collectors.toSet());
     }
 
-    private void throwIfIllegalLayer(Layer i) {
-        if (!allLayers.contains(i)) {
-            throw new IllegalArgumentException(i.toString() + " is not a legal index");
+    private void throwIfIllegalLayer(Layer l) {
+        if (!allLayers.contains(l)) {
+            throw new IllegalArgumentException(l.toString() + " is not a legal index");
         }
     }
 }
