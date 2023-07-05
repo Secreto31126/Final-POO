@@ -18,6 +18,16 @@ public record Point(double x, double y) {
     }
 
     /**
+     * Adds a double to both coordinates.
+     * 
+     * @param n The amount to add.
+     * @return The sum of the two points.
+     */
+    public Point add(double n) {
+        return new Point(x() + n, y() + n);
+    }
+
+    /**
      * Subtracts two points.
      * 
      * @param other The other point.
