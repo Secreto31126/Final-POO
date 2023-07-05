@@ -25,14 +25,14 @@ public class PaintPane extends BorderPane {
 	private final GraphicsContext gc = canvas.getGraphicsContext2D();
 
 	/**
-	 * The currently selected figure format.
-	 */
-	private final Format<Color> format = new Format<Color>(Color.YELLOW, Color.BLACK, 1);
-
-	/**
 	 * Figure buttons' manager
 	 */
 	private final FigureButtons figureButtons = new FigureButtons();
+
+	/**
+	 * The currently selected figure format.
+	 */
+	private Format<Color> format = new Format<Color>(Color.YELLOW, Color.BLACK, 1);
 
 	/**
 	 * Wether selection mode is active
@@ -102,10 +102,10 @@ public class PaintPane extends BorderPane {
 	// #region Left Menu
 
 	private VBox leftMenu() {
-		List<ToggleButton> leftMenu = leftMenuToggleButtons();
+		List<ToggleButton> toggleButtons = leftMenuToggleButtons();
 
 		VBox buttonsBox = new VBox(10);
-		buttonsBox.getChildren().addAll(leftMenu);
+		buttonsBox.getChildren().addAll(toggleButtons);
 		buttonsBox.setPadding(new Insets(5));
 		buttonsBox.setStyle("-fx-background-color: #999");
 		buttonsBox.setPrefWidth(100);
@@ -118,12 +118,20 @@ public class PaintPane extends BorderPane {
 
 		ToggleButton selectionButton = new Button("Seleccionar");
 		buttons.add(selectionButton);
+
 		buttons.addAll(figureButtons.getButtons());
+
 		buttons.add(new Button("Borrar", event -> {
 			if (selectedFigure != null) {
 				canvasState.deleteFigure(selectedFigure);
 				selectedFigure = null;
 				redrawCanvas();
+			}
+		}));
+
+		buttons.add(new Button("Copiar Formato", event -> {
+			if (selectedFigure != null) {
+				this.format = new Format<>(selectedFigure.getFormat());
 			}
 		}));
 
