@@ -102,7 +102,7 @@ public class PaintPane extends BorderPane {
 	// #region Left Menu
 
 	private VBox leftMenu() {
-		List<ToggleButton> leftMenu = leftMenuButtons();
+		List<ToggleButton> leftMenu = leftMenuToggleButtons();
 
 		VBox buttonsBox = new VBox(10);
 		buttonsBox.getChildren().addAll(leftMenu);
@@ -113,7 +113,7 @@ public class PaintPane extends BorderPane {
 		return buttonsBox;
 	}
 
-	private List<ToggleButton> leftMenuButtons() {
+	private List<ToggleButton> leftMenuToggleButtons() {
 		List<ToggleButton> buttons = new ArrayList<>();
 
 		ToggleButton selectionButton = new Button("Seleccionar");
