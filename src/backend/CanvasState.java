@@ -1,12 +1,15 @@
 package backend;
 
 import backend.model.Figure;
+import backend.model.Point;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 public class CanvasState<Color> implements Iterable<Figure<Color>> {
     /**
@@ -37,12 +40,46 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
 
     @Override
     public Iterator<Figure<Color>> iterator() {
+        return getFigures().iterator();
+    }
+
+    /**
+     * Get all the figures that contain the point.
+     * 
+     * @param p The point to check.
+     * @return The figures that contain the point.
+     */
+    @SuppressWarnings("unchecked")
+    public Figure<Color>[] getAll(Point p) {
+        return figureContains(p).toArray(Figure[]::new);
+    }
+
+    /**
+     * Get any figure that contains the point.
+     * 
+     * @param p The point to check.
+     * @return The figure that contains the point, or null if none.
+     */
+    public Figure<Color> getAny(Point p) {
+        Optional<Figure<Color>> stm = figureContains(p).findAny();
+        return stm.isPresent() ? stm.get() : null;
+    }
+
+    private Stream<Figure<Color>> stream() {
+        return getFigures().stream();
+    }
+
+    private Stream<Figure<Color>> figureContains(Point p) {
+        return stream().filter(f -> f.contains(p));
+    }
+
+    private List<Figure<Color>> getFigures() {
         List<Figure<Color>> figures = new ArrayList<>();
 
         for (ArrayList<Figure<Color>> figureList : hash.values()) {
             figures.addAll(figureList);
         }
 
-        return figures.iterator();
+        return figures;
     }
 }
