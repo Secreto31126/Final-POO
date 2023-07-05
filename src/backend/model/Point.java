@@ -21,7 +21,7 @@ public record Point(double x, double y) {
      * Adds a double to both coordinates.
      * 
      * @param n The amount to add.
-     * @return The sum of the two points.
+     * @return The sum of the point and the double.
      */
     public Point add(double n) {
         return add(new Point(n, n));
@@ -53,6 +53,16 @@ public record Point(double x, double y) {
      */
     public Point diff(Point other) {
         return add(other.neg());
+    }
+
+    /**
+     * Subtracts a double to both coordinates.
+     * 
+     * @param n The amount to subtract.
+     * @return The difference of the point and the double.
+     */
+    public Point diff(double n) {
+        return diff(new Point(n, n));
     }
 
     /**
