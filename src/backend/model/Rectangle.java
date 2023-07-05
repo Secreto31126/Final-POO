@@ -16,14 +16,6 @@ public class Rectangle<Color> implements Figure<Color> {
         this.painter = painter;
     }
 
-    public Point getTopLeft() {
-        return topLeft;
-    }
-
-    public Point getBottomRight() {
-        return bottomRight;
-    }
-
     @Override
     public int getZ() {
         return z;
@@ -36,8 +28,8 @@ public class Rectangle<Color> implements Figure<Color> {
 
     @Override
     public void draw(boolean selected) {
-        double width = Math.abs(topLeft.x() - bottomRight.x());
-        double height = Math.abs(topLeft.y() - bottomRight.y());
+        double width = topLeft.diff(bottomRight).abs().x();
+        double height = topLeft.diff(bottomRight).abs().y();
         painter.paint(topLeft.x(), topLeft.y(), width, height, format, selected);
     }
 
@@ -50,7 +42,7 @@ public class Rectangle<Color> implements Figure<Color> {
     @Override
     public boolean contains(double x, double y) {
         return x > topLeft.x() && x < bottomRight.x() &&
-					y > topLeft.y() && y < bottomRight.y();
+                y > topLeft.y() && y < bottomRight.y();
     }
 
     @Override
@@ -58,4 +50,11 @@ public class Rectangle<Color> implements Figure<Color> {
         return String.format("Rectángulo [ %s , %s ]", topLeft, bottomRight);
     }
 
+    protected Point getTopLeft() {
+        return topLeft;
+    }
+
+    protected Point getBottomRight() {
+        return bottomRight;
+    }
 }
