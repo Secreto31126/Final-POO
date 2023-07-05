@@ -1,6 +1,7 @@
 package frontend;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -34,6 +35,11 @@ public class PaintPane extends BorderPane {
 	private final FigureButtons figureButtons = new FigureButtons();
 
 	/**
+	 * Index manager
+	 */
+	private final Indexer indexer = new Indexer(Arrays.asList(0, 1, 2));
+
+	/**
 	 * The currently selected figure format.
 	 */
 	private Format<Color> format = new Format<Color>(Color.YELLOW, Color.BLACK, 1);
@@ -57,11 +63,6 @@ public class PaintPane extends BorderPane {
 	 * Figura seleccionada
 	 */
 	private Figure<Color> selectedFigure;
-
-	/**
-	 * Z-index de la figura
-	 */
-	private int z = 0;
 
 	// #endregion
 
@@ -237,7 +238,7 @@ public class PaintPane extends BorderPane {
 			return;
 		}
 
-		Figure<Color> newFigure = figureButtons.createFigure(gc, startPoint, endPoint, z, format);
+		Figure<Color> newFigure = figureButtons.createFigure(gc, startPoint, endPoint, indexer.getIndex(), format);
 		if (newFigure != null) {
 			canvasState.addFigure(newFigure);
 		}
