@@ -32,10 +32,10 @@ public class FigureButtons {
         SQUARE("Cuadrado", Square::new, RECTANGLE_SKETCH);
 
         private final ToggleButton button;
-        private final FigureFactory figure;
+        private final Figure.FigureFactory figure;
         private final SketchRules sketch;
 
-        private Buttons(String name, FigureFactory figure, SketchRules rules) {
+        private Buttons(String name, Figure.FigureFactory figure, SketchRules rules) {
             this.button = new ToggleButton(name);
             this.figure = figure;
             this.sketch = rules;
@@ -61,14 +61,6 @@ public class FigureButtons {
          */
         public Figure<Color> create(GraphicsContext gc, Point s, Point e, int z, Format<Color> f) {
             return this.figure.create(s, e, z, f, this.sketch.rules(gc));
-        }
-
-        /**
-         * Functional interface to create a figure.
-         */
-        @FunctionalInterface
-        private interface FigureFactory {
-            Figure<Color> create(Point startPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter);
         }
 
         /**
