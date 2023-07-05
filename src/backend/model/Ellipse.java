@@ -11,9 +11,9 @@ public class Ellipse<Color> implements Figure<Color> {
      */
     private final double sMinorAxis;
     private final int z;
-    private final Format<Color> format;
     private final Painter<Color> painter;
 
+    private Format<Color> format;
     private Point centerPoint;
 
     public Ellipse(Point startPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter) {
@@ -24,7 +24,7 @@ public class Ellipse<Color> implements Figure<Color> {
         this.sMayorAxis = Math.abs(diffPoint.x());
         this.sMinorAxis = Math.abs(diffPoint.y());
         this.z = z;
-        this.format = new Format<>(format);
+        setFormat(format);
         this.painter = painter;
     }
 
@@ -36,6 +36,11 @@ public class Ellipse<Color> implements Figure<Color> {
     @Override
     public Format<Color> getFormat() {
         return format;
+    }
+
+    @Override
+    public void setFormat(Format<Color> format) {
+        this.format = new Format<>(format);
     }
 
     @Override
