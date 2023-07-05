@@ -2,6 +2,7 @@ package frontend;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import backend.CanvasState;
 import backend.model.*;
@@ -29,6 +30,7 @@ public class PaintPane extends BorderPane {
 	// Canvas y relacionados
 	private final Canvas canvas = new Canvas(800, 600);
 	private final GraphicsContext gc = canvas.getGraphicsContext2D();
+	private final Consumer<String> statusConsumer;
 
 	/**
 	 * Figure buttons' manager
@@ -75,19 +77,20 @@ public class PaintPane extends BorderPane {
 	 */
 	public PaintPane(CanvasState<Color> canvasState, StatusPane statusPane) {
 		this.canvasState = canvasState;
+		this.statusConsumer = statusPane::updateStatus;
 
 		setLeft(leftMenu());
-		setRight(canvas(statusPane));
+		setRight(canvas());
 		setBottom(null);
 		setTop(null);
 	}
 
 	// #region Canvas
 
-	private Canvas canvas(StatusPane statusPane) {
+	private Canvas canvas() {
 		canvas.setOnMousePressed(event -> {
 			registerPoint(eventToPoint(event));
-			mouseSelection(startPoint, statusPane);
+			mouseSelection(startPoint);
 		});
 
 		canvas.setOnMouseReleased(event -> {
@@ -98,7 +101,7 @@ public class PaintPane extends BorderPane {
 		});
 
 		canvas.setOnMouseMoved(event -> {
-			mouseMove(eventToPoint(event), statusPane);
+			mouseMove(eventToPoint(event));
 		});
 
 		canvas.setOnMouseDragged(event -> {
@@ -244,7 +247,7 @@ public class PaintPane extends BorderPane {
 		redrawCanvas();
 	}
 
-	private void mouseSelection(Point eventPoint, StatusPane statusPane) {
+	private void mouseSelection(Point eventPoint) {
 		if (selectionMode) {
 			selectedFigure = canvasState.getAny(eventPoint);
 
@@ -261,20 +264,20 @@ public class PaintPane extends BorderPane {
 				str = label.toString();
 			}
 
-			statusPane.updateStatus(str);
+			setStatus(str);
 			redrawCanvas();
 		} else {
 			resetSelection();
 		}
 	}
 
-	private void mouseMove(Point eventPoint, StatusPane statusPane) {
+	private void mouseMove(Point eventPoint) {
 		StringBuilder label = new StringBuilder();
 		for (Figure<?> figure : canvasState.getAll(eventPoint)) {
 			label.append(figure.toString()).append(" | ");
 		}
 
-		statusPane.updateStatus(label.isEmpty() ? eventPoint.toString() : label.toString());
+		setStatus(label.isEmpty() ? eventPoint.toString() : label.toString());
 	}
 
 	private void mouseDrag(Point eventPoint) {
@@ -311,6 +314,10 @@ public class PaintPane extends BorderPane {
 
 	private void resetSelection() {
 		selectedFigure = null;
+	}
+
+	private void setStatus(String status) {
+		statusConsumer.accept(status);
 	}
 
 	// #endregion
