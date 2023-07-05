@@ -43,6 +43,16 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
+     * Iterate only through the figures with the given z-indexs.
+     * 
+     * @param z_include The z-indexs to include.
+     * @return The iterator.
+     */
+    public Iterator<Figure<Color>> iterator(List<Integer> z_include) {
+        return getFigures(z_include).iterator();
+    }
+
+    /**
      * Get all the figures that contain the point.
      * 
      * @param p The point to check.
@@ -78,6 +88,12 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
             figures.addAll(figureList);
         }
 
+        return figures;
+    }
+
+    private List<Figure<Color>> getFigures(List<Integer> z) {
+        List<Figure<Color>> figures = new ArrayList<>();
+        hash.entrySet().stream().filter(e -> z.contains(e.getKey())).forEach(e -> figures.addAll(e.getValue()));
         return figures;
     }
 }
