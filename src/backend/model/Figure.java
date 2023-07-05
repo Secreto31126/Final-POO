@@ -3,6 +3,11 @@ package backend.model;
 public interface Figure<Color> {
 
     /**
+     * Get the layer of the figure.
+     */
+    int getZ();
+
+    /**
      * Get the format of the figure.
      */
     Format<Color> getFormat();
