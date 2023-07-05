@@ -120,21 +120,24 @@ public class PaintPane extends BorderPane {
 		ColorPicker[] colorPickers = leftMenuColorPicker();
 		ChoiceBox<LayerManager.Layer> choiceBox = leftMenuChoiceBox();
 
-		VBox buttonsBox = new VBox(10);
-		buttonsBox.getChildren().addAll(toggleButtons);
-		buttonsBox.getChildren().addAll(buttons);
-		buttonsBox.getChildren().add(slider);
-		buttonsBox.getChildren().addAll(colorPickers);
-		buttonsBox.getChildren().add(choiceBox);
-		buttonsBox.setPadding(new Insets(5));
-		buttonsBox.setStyle("-fx-background-color: #999");
-		buttonsBox.setPrefWidth(100);
+		// Appends
+		VBox menu = new VBox(10);
+		menu.getChildren().addAll(toggleButtons);
+		menu.getChildren().addAll(buttons);
+		menu.getChildren().add(slider);
+		menu.getChildren().addAll(colorPickers);
+		menu.getChildren().add(choiceBox);
 
-		for (Node button : buttonsBox.getChildren()) {
+		// CSS
+		menu.setPadding(new Insets(5));
+		menu.setStyle("-fx-background-color: #999");
+		menu.setPrefWidth(100);
+
+		for (Node button : menu.getChildren()) {
 			button.setCursor(Cursor.HAND);
 		}
 
-		return buttonsBox;
+		return menu;
 	}
 
 	private List<ToggleButton> leftMenuToggleButtons() {
