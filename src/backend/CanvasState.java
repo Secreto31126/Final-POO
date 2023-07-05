@@ -73,27 +73,38 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
         return figureContains(p).reduce((f, s) -> s).orElse(null);
     }
 
+    /**
+     * Get all the figures in the canvas state.
+     * 
+     * @return The figures stream.
+     */
     private Stream<Figure<Color>> stream() {
-        return getFigures().stream();
+        return hash.values().stream().flatMap(List::stream);
     }
 
     private Stream<Figure<Color>> figureContains(Point p) {
         return stream().filter(f -> f.contains(p));
     }
 
+    /**
+     * Get all the figures in the canvas state as a list.
+     * 
+     * @return The figures list.
+     */
     private List<Figure<Color>> getFigures() {
-        List<Figure<Color>> figures = new ArrayList<>();
-
-        for (ArrayList<Figure<Color>> figureList : hash.values()) {
-            figures.addAll(figureList);
-        }
-
-        return figures;
+        return stream().toList();
     }
 
+    /**
+     * Get only the figures with the given z-indexs.
+     * 
+     * @return The figures list.
+     */
     private List<Figure<Color>> getFigures(List<Integer> z) {
-        List<Figure<Color>> figures = new ArrayList<>();
-        hash.entrySet().stream().filter(e -> z.contains(e.getKey())).forEach(e -> figures.addAll(e.getValue()));
-        return figures;
+        return hash.entrySet().stream()
+                .filter(e -> z.contains(e.getKey()))
+                .map(e -> e.getValue())
+                .flatMap(List::stream)
+                .toList();
     }
 }
