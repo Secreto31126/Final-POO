@@ -26,7 +26,7 @@ public interface Figure<Color> {
      * @param endPoint   the final position of the figure.
      */
     default void move(Point startPoint, Point endPoint) {
-        move(startPoint.diff(endPoint));
+        move(endPoint.diff(startPoint));
     }
 
     /**
