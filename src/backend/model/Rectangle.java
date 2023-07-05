@@ -2,24 +2,23 @@ package backend.model;
 
 public class Rectangle<Color> implements Figure<Color> {
 
+    private final int z;
     private final Format<Color> format;
     private final Painter<Color> painter;
 
     private Point topLeft, bottomRight;
 
-    public Rectangle(Point topLeft, Point bottomRight, Format<Color> format, Painter<Color> painter) {
+    public Rectangle(Point topLeft, Point bottomRight, int z, Format<Color> format, Painter<Color> painter) {
         this.topLeft = topLeft;
         this.bottomRight = bottomRight;
-        this.format = format;
+        this.z = z;
+        this.format = new Format<>(format);
         this.painter = painter;
     }
 
-    public Point getTopLeft() {
-        return topLeft;
-    }
-
-    public Point getBottomRight() {
-        return bottomRight;
+    @Override
+    public int getZ() {
+        return z;
     }
 
     @Override
@@ -29,8 +28,8 @@ public class Rectangle<Color> implements Figure<Color> {
 
     @Override
     public void draw(boolean selected) {
-        double width = Math.abs(topLeft.x() - bottomRight.x());
-        double height = Math.abs(topLeft.y() - bottomRight.y());
+        double width = topLeft.diff(bottomRight).abs().x();
+        double height = topLeft.diff(bottomRight).abs().y();
         painter.paint(topLeft.x(), topLeft.y(), width, height, format, selected);
     }
 
@@ -43,7 +42,7 @@ public class Rectangle<Color> implements Figure<Color> {
     @Override
     public boolean contains(double x, double y) {
         return x > topLeft.x() && x < bottomRight.x() &&
-					y > topLeft.y() && y < bottomRight.y();
+                y > topLeft.y() && y < bottomRight.y();
     }
 
     @Override
@@ -51,4 +50,11 @@ public class Rectangle<Color> implements Figure<Color> {
         return String.format("Rectángulo [ %s , %s ]", topLeft, bottomRight);
     }
 
+    protected Point getTopLeft() {
+        return topLeft;
+    }
+
+    protected Point getBottomRight() {
+        return bottomRight;
+    }
 }
