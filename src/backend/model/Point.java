@@ -30,6 +30,7 @@ public record Point(double x, double y) {
     /**
      * Calculates the coordinal distances between two points.
      * 
+     * @deprecated
      * @param other The other point.
      * @return The coordinal distances between the two points.
      */
