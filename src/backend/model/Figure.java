@@ -72,4 +72,24 @@ public interface Figure<Color> {
         return contains(point.x(), point.y());
     }
 
+    /**
+     * Allows to show newer version of the figure.
+     */
+    void forward();
+
+    /**
+     * Allows to show older version of the figure.
+     */
+    void backward();
+
+    class TimeLineException extends RuntimeException {
+
+        private static final String MESSAGE = "Yo, can't go ";
+        
+        public TimeLineException(String dir) {
+            super(MESSAGE + dir);
+        }
+
+    }
+
 }
