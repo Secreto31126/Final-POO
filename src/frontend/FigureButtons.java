@@ -4,7 +4,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import backend.model.*;
 import frontend.LayerManager.Layer;
@@ -24,6 +23,9 @@ import javafx.scene.paint.Color;
  * In order to get GraphicsContext's instance, the manager provides a
  * functional interface {@link SketchRules} which should return a
  * {@link Painter} to execute the commands.
+ * 
+ * The provided ToggleButtons are not added to a ToggleGroup, so the user
+ * should do it.
  */
 public class FigureButtons {
     private enum Buttons {
@@ -83,7 +85,7 @@ public class FigureButtons {
      * @return The list of buttons created.
      */
     public List<ToggleButton> getButtons() {
-        return this.menu.stream().map(Buttons::getButton).collect(Collectors.toList());
+        return this.menu.stream().map(Buttons::getButton).toList();
     }
 
     /**
