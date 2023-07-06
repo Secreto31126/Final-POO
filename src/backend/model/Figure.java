@@ -32,6 +32,18 @@ public interface Figure<Color> {
     void setFormat(Format<Color> format);
 
     /**
+     * Whether the figure should be shown.
+     * 
+     * @return the visibility status.
+     */
+    boolean isVisible();
+
+    /**
+     * Hide the figure.
+     */
+    void errase();
+
+    /**
      * Draw the figure.
      * 
      * @param selected indicates whether the figure should be highlighted.

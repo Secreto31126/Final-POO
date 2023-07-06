@@ -18,6 +18,7 @@ public class Ellipse<Color> implements Figure<Color> {
     private int z;
     private Format<Color> format;
     private Point centerPoint;
+    private boolean visible = true;
     private List<Ellipse<Color>> versions;
     private int index = -1;
 
@@ -44,7 +45,7 @@ public class Ellipse<Color> implements Figure<Color> {
      * @param z
      * @param format
      */
-    private Ellipse(Point centerPoint, double sMayorAxis, double sMinorAxis, int z, Format<Color> format) {
+    private Ellipse(Point centerPoint, double sMayorAxis, double sMinorAxis, int z, Format<Color> format, boolean visible) {
         this.centerPoint = centerPoint;
         this.sMayorAxis = sMayorAxis;
         this.sMinorAxis = sMinorAxis;
@@ -67,6 +68,17 @@ public class Ellipse<Color> implements Figure<Color> {
     @Override
     public void setFormat(Format<Color> format) {
         this.format = new Format<>(format);
+        register();
+    }
+
+    @Override
+    public boolean isVisible() {
+        return visible;
+    }
+
+    @Override
+    public void errase() {
+        visible = false;
         register();
     }
 
@@ -131,8 +143,11 @@ public class Ellipse<Color> implements Figure<Color> {
         this.z = otherEllipse.getZ();
     }
 
+    /**
+     * Register must be done after a modification, not before.
+     */
     private void register() {
         this.versions = this.versions.subList(0, ++index);
-        this.versions.add(new Ellipse<>(centerPoint, sMayorAxis, sMinorAxis, z, format));
+        this.versions.add(new Ellipse<>(centerPoint, sMayorAxis, sMinorAxis, z, format, visible));
     }
 }
