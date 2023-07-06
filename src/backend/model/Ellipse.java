@@ -14,7 +14,7 @@ public class Ellipse<Color> implements Figure<Color> {
      */
     private final double sMinorAxis;
     private final Painter<Color> painter;
-    
+
     private int z;
     private Format<Color> format;
     private Point centerPoint;
@@ -141,6 +141,7 @@ public class Ellipse<Color> implements Figure<Color> {
         this.centerPoint = otherEllipse.getCenterPoint();
         this.format = otherEllipse.getFormat();
         this.z = otherEllipse.getZ();
+        this.visible = otherEllipse.isVisible();
     }
 
     /**
