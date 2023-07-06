@@ -178,7 +178,6 @@ public class PaneCreator<T extends Pane> {
 
     /**
      * Creates a slider with default values.
-     * They might or might not match the original values :)
      * 
      * @param min      The minimum value of the slider
      * @param max      The maximum value of the slider
@@ -187,6 +186,22 @@ public class PaneCreator<T extends Pane> {
      * @return
      */
     public PaneCreator<T> addSlider(double min, double max, double value, ChangeListener<? super Number> listener) {
+        return addSlider(min, max, value, listener, noop());
+    }
+
+    /**
+     * Creates a slider with default values.
+     * Allows to fine tune the slider.
+     * They might or might not match the original values :)
+     * 
+     * @param min      The minimum value of the slider
+     * @param max      The maximum value of the slider
+     * @param value    The initial value of the slider
+     * @param listener The listener to add to the slider
+     * @return
+     */
+    public PaneCreator<T> addSlider(double min, double max, double value, ChangeListener<? super Number> listener,
+            FineTune<Slider> tune) {
         return addSlider(
                 min,
                 max,
@@ -198,7 +213,7 @@ public class PaneCreator<T extends Pane> {
                 Math.abs((max - min) / 50),
                 true,
                 listener,
-                noop());
+                tune);
     }
 
     /*
