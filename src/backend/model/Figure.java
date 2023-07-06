@@ -12,13 +12,24 @@ public interface Figure<Color> {
 
     /**
      * Get the layer of the figure.
+     * 
+     * @return the layer of the figure.
      */
     int getZ();
 
     /**
      * Get the format of the figure.
+     * 
+     * @return the format of the figure.
      */
     Format<Color> getFormat();
+
+    /**
+     * Copy a format.
+     * 
+     * @param format the format to copy.
+     */
+    void setFormat(Format<Color> format);
 
     /**
      * Draw the figure.
