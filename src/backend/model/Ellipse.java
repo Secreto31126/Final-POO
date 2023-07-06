@@ -139,7 +139,7 @@ public class Ellipse<Color> implements Figure<Color> {
     protected void mimic() {
         Ellipse<Color> otherEllipse = this.versions.get(index);
         this.centerPoint = otherEllipse.getCenterPoint();
-        setFormat(otherEllipse.getFormat());
+        this.format = otherEllipse.getFormat();
         this.z = otherEllipse.getZ();
     }
 

@@ -6,7 +6,7 @@ import java.util.List;
 public class Rectangle<Color> implements Figure<Color> {
 
     private final Painter<Color> painter;
-    
+
     private int z;
     private Format<Color> format;
     private Point topLeft, bottomRight;
@@ -46,23 +46,23 @@ public class Rectangle<Color> implements Figure<Color> {
     public int getZ() {
         return z;
     }
-    
+
     @Override
     public Format<Color> getFormat() {
         return format;
     }
-    
+
     @Override
     public void setFormat(Format<Color> format) {
         this.format = new Format<>(format);
         register();
     }
-    
+
     @Override
     public boolean isVisible() {
         return visible;
     }
-    
+
     @Override
     public void errase() {
         visible = false;
@@ -82,11 +82,11 @@ public class Rectangle<Color> implements Figure<Color> {
         bottomRight = bottomRight.add(diffPoint);
         register();
     }
-    
+
     @Override
     public boolean contains(double x, double y) {
         return x > topLeft.x() && x < bottomRight.x() &&
-        y > topLeft.y() && y < bottomRight.y();
+                y > topLeft.y() && y < bottomRight.y();
     }
 
     @Override
@@ -100,31 +100,31 @@ public class Rectangle<Color> implements Figure<Color> {
 
     @Override
     public void forward() {
-        if(index == versions.size()) {
+        if(index + 1 == versions.size()) {
             throw new TimeLineException("forward");
         }
         index++;
         mimic();
     }
-    
+
     @Override
     public String toString() {
         return String.format("Rectángulo [ %s , %s ]", topLeft, bottomRight);
     }
-    
+
     protected Point getTopLeft() {
         return topLeft;
     }
-    
+
     protected Point getBottomRight() {
         return bottomRight;
     }
-    
+
     protected void mimic() {
         Rectangle<Color> otherRect = this.versions.get(index);
         this.topLeft = otherRect.getTopLeft();
         this.bottomRight = otherRect.getBottomRight();
-        setFormat(otherRect.getFormat());
+        this.format = otherRect.getFormat();
         this.z = otherRect.getZ();
         this.visible = otherRect.isVisible();
     }
