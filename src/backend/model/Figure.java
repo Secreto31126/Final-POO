@@ -32,6 +32,18 @@ public interface Figure<Color> {
     void setFormat(Format<Color> format);
 
     /**
+     * Whether the figure should be shown.
+     * 
+     * @return the visibility status.
+     */
+    boolean isVisible();
+
+    /**
+     * Hide the figure.
+     */
+    void errase();
+
+    /**
      * Draw the figure.
      * 
      * @param selected indicates whether the figure should be highlighted.
@@ -70,6 +82,26 @@ public interface Figure<Color> {
      */
     default boolean contains(Point point) {
         return contains(point.x(), point.y());
+    }
+
+    /**
+     * Allows to show newer version of the figure.
+     */
+    void forward();
+
+    /**
+     * Allows to show older version of the figure.
+     */
+    void backward();
+
+    class TimeLineException extends RuntimeException {
+
+        private static final String MESSAGE = "Yo, can't go ";
+        
+        public TimeLineException(String dir) {
+            super(MESSAGE + dir);
+        }
+
     }
 
 }
