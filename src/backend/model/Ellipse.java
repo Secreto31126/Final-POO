@@ -19,7 +19,7 @@ public class Ellipse<Color> implements Figure<Color> {
     private Format<Color> format;
     private Point centerPoint;
     private boolean visible = true;
-    private List<Ellipse<Color>> versions;
+    private List<CannonEvent<Ellipse<Color>, Color>> versions;
     private int index = -1;
 
     public Ellipse(Point startPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter) {
@@ -29,30 +29,11 @@ public class Ellipse<Color> implements Figure<Color> {
         this.centerPoint = addPoint.div(2);
         this.sMayorAxis = Math.abs(diffPoint.x());
         this.sMinorAxis = Math.abs(diffPoint.y());
-        this.z = z;
-        this.format = new Format<>(format);
+        setZ(z, false);
+        setFormat(format, false);
         this.painter = painter;
         this.versions = new ArrayList<>();
         register();
-    }
-
-    /**
-     * Just a version figure, not paintable, just to have its information.
-     * 
-     * @param centerPoint
-     * @param sMayorAxis
-     * @param sMinorAxis
-     * @param z
-     * @param format
-     */
-    private Ellipse(Point centerPoint, double sMayorAxis, double sMinorAxis, int z, Format<Color> format, boolean visible) {
-        this.centerPoint = centerPoint;
-        this.sMayorAxis = sMayorAxis;
-        this.sMinorAxis = sMinorAxis;
-        this.z = z;
-        this.format = new Format<>(format);
-        this.painter = null;
-        this.versions = null;
     }
 
     @Override
@@ -61,14 +42,24 @@ public class Ellipse<Color> implements Figure<Color> {
     }
 
     @Override
+    public void setZ(int z, boolean register) {
+        this.z = z;
+        if(register) {
+            register();
+        }
+    }
+
+    @Override
     public Format<Color> getFormat() {
         return format;
     }
 
     @Override
-    public void setFormat(Format<Color> format) {
+    public void setFormat(Format<Color> format, boolean register) {
         this.format = new Format<>(format);
-        register();
+        if(register) {
+            register();
+        }
     }
 
     @Override
@@ -77,8 +68,13 @@ public class Ellipse<Color> implements Figure<Color> {
     }
 
     @Override
+    public void setVisibility(boolean visibility) {
+        this.visible = visibility;
+    }
+
+    @Override
     public void errase() {
-        visible = false;
+        setVisibility(false);
         register();
     }
 
@@ -92,7 +88,6 @@ public class Ellipse<Color> implements Figure<Color> {
     @Override
     public void move(Point diffPoint) {
         centerPoint = centerPoint.add(diffPoint);
-        register();
     }
 
     @Override
@@ -136,19 +131,15 @@ public class Ellipse<Color> implements Figure<Color> {
         return sMinorAxis;
     }
 
-    protected void mimic() {
-        Ellipse<Color> otherEllipse = this.versions.get(index);
-        this.centerPoint = otherEllipse.getCenterPoint();
-        this.format = otherEllipse.getFormat();
-        this.z = otherEllipse.getZ();
-        this.visible = otherEllipse.isVisible();
-    }
-
     /**
      * Register must be done after a modification, not before.
      */
     private void register() {
-        this.versions = this.versions.subList(0, ++index);
-        this.versions.add(new Ellipse<>(centerPoint, sMayorAxis, sMinorAxis, z, format, visible));
+        CannonEvent<Ellipse<Color>, Color> event = new CannonEvent<>(this);
+        this.versions.add(event);
+    }
+
+    private void mimic() {
+        versions.get(index).mimic(this);
     }
 }
