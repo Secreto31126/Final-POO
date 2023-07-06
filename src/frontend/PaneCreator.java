@@ -7,7 +7,6 @@ import java.util.function.Function;
 
 import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -90,6 +89,30 @@ public class PaneCreator<T extends Pane> {
 
     // #endregion
 
+    // #region Functional Interface
+
+    @FunctionalInterface
+    public interface RealisticEventHandler<T extends Node> {
+        void handle(T t, ActionEvent event);
+    }
+
+    @FunctionalInterface
+    public interface NotSoRealisticEventHandlerWithValues<T extends Node, V> {
+        void handle(T t, V value, ActionEvent event);
+    }
+
+    @FunctionalInterface
+    public interface FineTune<T extends Node> {
+        void guitar(T t);
+    }
+
+    private <U extends Node> FineTune<U> noop() {
+        return t -> {
+        };
+    }
+
+    // #endregion
+
     // #region ToggleButtons
 
     /**
@@ -121,11 +144,19 @@ public class PaneCreator<T extends Pane> {
     }
 
     public PaneCreator<T> addToggleButton(String s) {
-        return add(new ToggleButton(s));
+        return addToggleButton(s, noop());
+    }
+
+    public PaneCreator<T> addToggleButton(String s, FineTune<ToggleButton> tune) {
+        return add(new ToggleButton(s), tune);
     }
 
     public PaneCreator<T> addToggleButtons(List<ToggleButton> buttons) {
-        buttons.forEach(this::add);
+        return addToggleButtons(buttons, noop());
+    }
+
+    public PaneCreator<T> addToggleButtons(List<ToggleButton> buttons, FineTune<ToggleButton> tune) {
+        buttons.forEach(e -> add(e, tune));
         return this;
     }
 
@@ -133,8 +164,12 @@ public class PaneCreator<T extends Pane> {
 
     // #region Buttons
 
-    public PaneCreator<T> addButton(String s, EventHandler<ActionEvent> handler) {
-        return add(new Button(s), handler);
+    public PaneCreator<T> addButton(String s, RealisticEventHandler<Button> handler) {
+        return addButton(s, handler, noop());
+    }
+
+    public PaneCreator<T> addButton(String s, RealisticEventHandler<Button> handler, FineTune<Button> tune) {
+        return add(new Button(s), handler, tune);
     }
 
     // #endregion
@@ -162,7 +197,8 @@ public class PaneCreator<T extends Pane> {
                 Math.abs((max - min) / 50),
                 Math.abs((max - min) / 50),
                 true,
-                listener);
+                listener,
+                noop());
     }
 
     /*
@@ -170,16 +206,16 @@ public class PaneCreator<T extends Pane> {
      */
     public PaneCreator<T> addSlider(double min, double max, double value, boolean showTicks, boolean showTickLabels,
             double majorTick, double minorTick, double blockIncrement, boolean snapToTicks,
-            ChangeListener<? super Number> listener) {
+            ChangeListener<? super Number> listener, FineTune<Slider> tune) {
         return add(new Slider(min, max, value), showTicks, showTickLabels, majorTick,
-                minorTick, blockIncrement, snapToTicks, listener);
+                minorTick, blockIncrement, snapToTicks, listener, tune);
     }
 
     // #endregion
 
     // #region ColorPickers
 
-    public PaneCreator<T> addColorPicker(Color defaultColor, EventHandler<ActionEvent> handler) {
+    public PaneCreator<T> addColorPicker(Color defaultColor, RealisticEventHandler<ColorPicker> handler) {
         return add(new ColorPicker(defaultColor), handler);
     }
 
@@ -187,11 +223,11 @@ public class PaneCreator<T extends Pane> {
 
     // #region ChoiceBoxes
 
-    public PaneCreator<T> addChoiceBox(List<?> options, EventHandler<ActionEvent> handler) {
+    public <U> PaneCreator<T> addChoiceBox(List<U> options, RealisticEventHandler<ChoiceBox<U>> handler) {
         return addChoiceBox(options, 0, handler);
     }
 
-    public <U> PaneCreator<T> addChoiceBox(List<U> options, int initial, EventHandler<ActionEvent> handler) {
+    public <U> PaneCreator<T> addChoiceBox(List<U> options, int initial, RealisticEventHandler<ChoiceBox<U>> handler) {
         return add(new ChoiceBox<U>(), options, initial, handler);
     }
 
@@ -207,21 +243,23 @@ public class PaneCreator<T extends Pane> {
      * @param handler  The handler to add to the check boxes
      * @return Self, for chaining
      */
-    public PaneCreator<T> addCheckBoxes(List<?> list, boolean selected, EventHandler<ActionEvent> handler) {
-        list.forEach(o -> addCheckBox(o.toString(), selected, handler));
+    public <V> PaneCreator<T> addCheckBoxes(List<V> list, boolean selected,
+            NotSoRealisticEventHandlerWithValues<CheckBox, V> handler) {
+        list.forEach(o -> addCheckBox(o, selected, handler));
         return this;
     }
 
     /**
      * Adds a check box to the pane.
      * 
-     * @param s        The text of the check box
+     * @param value    The text of the check box
      * @param selected Whether the check box should be selected by default
      * @param handler  The handler to add to the check box
      * @return
      */
-    public PaneCreator<T> addCheckBox(String s, boolean selected, EventHandler<ActionEvent> handler) {
-        return add(new CheckBox(s), selected, handler);
+    public <V> PaneCreator<T> addCheckBox(V value, boolean selected,
+            NotSoRealisticEventHandlerWithValues<CheckBox, V> handler) {
+        return add(new CheckBox(value.toString()), value, selected, handler);
     }
 
     // #endregion
@@ -283,11 +321,12 @@ public class PaneCreator<T extends Pane> {
      * @param button The button to add
      * @return Self, for chaining
      */
-    private PaneCreator<T> add(ToggleButton button) {
+    private PaneCreator<T> add(ToggleButton button, FineTune<ToggleButton> tune) {
         if (toggleGroup != null) {
             button.setToggleGroup(toggleGroup);
         }
 
+        tune.guitar(button);
         return add((Node) button);
     }
 
@@ -299,8 +338,9 @@ public class PaneCreator<T extends Pane> {
      * @param handler The handler to add to the button
      * @return Self, for chaining
      */
-    private PaneCreator<T> add(Button button, EventHandler<ActionEvent> handler) {
-        button.setOnAction(handler);
+    private PaneCreator<T> add(Button button, RealisticEventHandler<Button> handler, FineTune<Button> tune) {
+        button.setOnAction(event -> handler.handle(button, event));
+        tune.guitar(button);
         return add((Node) button);
     }
 
@@ -315,7 +355,8 @@ public class PaneCreator<T extends Pane> {
      * @return Self, for chaining
      */
     private PaneCreator<T> add(Slider slider, boolean showTicks, boolean showTickLabels, double majorTick,
-            double minorTick, double blockIncrement, boolean snapToTicks, ChangeListener<? super Number> listener) {
+            double minorTick, double blockIncrement, boolean snapToTicks, ChangeListener<? super Number> listener,
+            FineTune<Slider> tune) {
         slider.setShowTickMarks(true);
         slider.setShowTickLabels(true);
         slider.setMajorTickUnit(10);
@@ -323,6 +364,7 @@ public class PaneCreator<T extends Pane> {
         slider.setBlockIncrement(1);
         slider.setSnapToTicks(true);
         slider.valueProperty().addListener(listener);
+        tune.guitar(slider);
         return add((Node) slider);
     }
 
@@ -334,8 +376,8 @@ public class PaneCreator<T extends Pane> {
      * @param handler     The handler to add to the color picker
      * @return Self, for chaining
      */
-    private PaneCreator<T> add(ColorPicker colorPicker, EventHandler<ActionEvent> handler) {
-        colorPicker.setOnAction(handler);
+    private PaneCreator<T> add(ColorPicker colorPicker, RealisticEventHandler<ColorPicker> handler) {
+        colorPicker.setOnAction(event -> handler.handle(colorPicker, event));
         return add((Node) colorPicker);
     }
 
@@ -351,9 +393,9 @@ public class PaneCreator<T extends Pane> {
      * @return Self, for chaining
      */
     private <U> PaneCreator<T> add(ChoiceBox<U> choiceBox, List<U> options, int initial,
-            EventHandler<ActionEvent> handler) {
+            RealisticEventHandler<ChoiceBox<U>> handler) {
         choiceBox.getItems().addAll(options);
-        choiceBox.setOnAction(handler);
+        choiceBox.setOnAction(event -> handler.handle(choiceBox, event));
         choiceBox.getSelectionModel().select(initial);
         return add((Node) choiceBox);
     }
@@ -367,9 +409,10 @@ public class PaneCreator<T extends Pane> {
      * @param handler  The handler to add to the check box
      * @return Self, for chaining
      */
-    private PaneCreator<T> add(CheckBox checkBox, boolean selected, EventHandler<ActionEvent> handler) {
+    private <U> PaneCreator<T> add(CheckBox checkBox, U value, boolean selected,
+            NotSoRealisticEventHandlerWithValues<CheckBox, U> handler) {
         checkBox.setSelected(selected);
-        checkBox.setOnAction(handler);
+        checkBox.setOnAction(event -> handler.handle(checkBox, value, event));
         return add((Node) checkBox);
     }
 
