@@ -1,19 +1,14 @@
 package frontend;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.function.Consumer;
 
 import backend.CanvasState;
 import backend.model.*;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
-import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -115,136 +110,68 @@ public class PaintPane extends BorderPane {
 	// #region Left Menu
 
 	private VBox leftMenu() {
-		List<ToggleButton> toggleButtons = leftMenuToggleButtons();
-		List<Button> buttons = leftMenuButtons();
-		Slider slider = leftMenuSlider();
-		List<ColorPicker> colorPickers = leftMenuColorPicker();
-		ChoiceBox<LayerManager.Layer> choiceBox = leftMenuChoiceBox();
+		final double MIN_WIDTH = 100;
+		VBox menu = new PaneCreator<>(VBox::new, 10, 5, "-fx-background-color: #999", node -> {
+			node.setCursor(Cursor.HAND);
+		})
+				.addToggleGroup((observable, oldValue, newValue) -> {
+					// This goes first
+					selectionMode = false;
+				})
+				.addToggleButton("Seleccionar", b -> {
+					b.setMinWidth(MIN_WIDTH);
+					b.setOnAction(e -> {
+						// This goes after
+						selectionMode = b.isSelected();
+					});
+				})
+				.addToggleButtons(figureButtons.getButtons(), b -> {
+					b.setMinWidth(MIN_WIDTH);
+				})
+				.endToggleGroup()
+				.addButton("Borrar", (node, event) -> {
+					if (selectedFigure != null) {
+						canvasState.deleteFigure(selectedFigure);
+						resetSelection();
+						redrawCanvas();
+					}
+				}, b -> {
+					b.setMinWidth(MIN_WIDTH);
+				})
+				.addButton("Copiar", (node, event) -> {
+					if (selectedFigure != null) {
+						this.format = new Format<>(selectedFigure.getFormat());
+						copyMode = true;
+					}
+				}, b -> {
+					b.setMinWidth(MIN_WIDTH);
+				})
+				.useLabel("Borde")
+				.addSlider(0, 50, 1, (observable, oldValue, newValue) -> {
+					this.format.setStrokeSize(newValue.intValue());
+					ifSelectedSetFormat(format);
+					redrawCanvas();
+				})
+				.addColorPicker(this.format.getStrokeColor(), (node, event) -> {
+					this.format.setStrokeColor(node.getValue());
+					ifSelectedSetFormat(format);
+					redrawCanvas();
+				})
+				.useLabel("Relleno")
+				.addColorPicker(this.format.getFillColor(), (node, event) -> {
+					this.format.setFillColor(node.getValue());
+					ifSelectedSetFormat(format);
+					redrawCanvas();
+				})
+				.useLabel("Capa")
+				.addChoiceBox(indexer.getAllLayers().stream().toList(), (node, event) -> {
+					indexer.setIndex(node.getValue());
+				})
+				.finish();
 
-		// Appends
-		VBox menu = new VBox(10);
-		menu.getChildren().addAll(toggleButtons);
-		menu.getChildren().addAll(buttons);
-		menu.getChildren().add(slider);
-		menu.getChildren().addAll(colorPickers);
-		menu.getChildren().add(choiceBox);
-
-		// CSS
-		menu.setPadding(new Insets(5));
-		menu.setStyle("-fx-background-color: #999");
 		menu.setPrefWidth(100);
 
-		for (Node button : menu.getChildren()) {
-			button.setCursor(Cursor.HAND);
-		}
-
 		return menu;
-	}
-
-	private List<ToggleButton> leftMenuToggleButtons() {
-		List<ToggleButton> buttons = new ArrayList<>();
-
-		ToggleButton selectionButton = new ToggleButton("Seleccionar");
-		buttons.add(selectionButton);
-
-		buttons.addAll(figureButtons.getButtons());
-
-		ToggleGroup group = new ToggleGroup();
-		for (ToggleButton tool : buttons) {
-			tool.setMinWidth(90);
-			tool.setToggleGroup(group);
-		}
-
-		group.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
-			selectionMode = selectionButton.equals(newValue);
-		});
-
-		return buttons;
-	}
-
-	private List<Button> leftMenuButtons() {
-		List<Button> buttons = new ArrayList<>();
-
-		Button deleteButton = new Button("Borrar");
-		deleteButton.setOnAction(event -> {
-			if (selectedFigure != null) {
-				canvasState.deleteFigure(selectedFigure);
-				resetSelection();
-				redrawCanvas();
-			}
-		});
-		buttons.add(deleteButton);
-
-		Button copyButton = new Button("Copiar Formato");
-		copyButton.setOnAction(event -> {
-			if (selectedFigure != null) {
-				this.format = new Format<>(selectedFigure.getFormat());
-				copyMode = true;
-			}
-		});
-		buttons.add(copyButton);
-
-		for (Button btn : buttons) {
-			btn.setMinWidth(90);
-		}
-
-		return buttons;
-	}
-
-	private Slider leftMenuSlider() {
-		Slider slider = new Slider(0, 50, 1);
-		slider.setShowTickMarks(true);
-		slider.setShowTickLabels(true);
-		slider.setMajorTickUnit(10);
-		slider.setMinorTickCount(1);
-		slider.setBlockIncrement(1);
-		slider.setSnapToTicks(true);
-		slider.setPrefWidth(100);
-
-		slider.valueProperty().addListener((observable, oldValue, newValue) -> {
-			this.format.setStrokeSize(newValue.intValue());
-			ifSelectedSetFormat(format);
-			redrawCanvas();
-		});
-
-		return slider;
-	}
-
-	private List<ColorPicker> leftMenuColorPicker() {
-		ArrayList<ColorPicker> colorPicker = new ArrayList<>();
-
-		ColorPicker inner = new ColorPicker(this.format.getFillColor());
-		inner.setOnAction(event -> {
-			this.format.setFillColor(inner.getValue());
-			ifSelectedSetFormat(format);
-			redrawCanvas();
-		});
-		colorPicker.add(inner);
-
-		ColorPicker outer = new ColorPicker(this.format.getStrokeColor());
-		outer.setOnAction(event -> {
-			this.format.setStrokeColor(outer.getValue());
-			ifSelectedSetFormat(format);
-			redrawCanvas();
-		});
-		colorPicker.add(outer);
-
-		return colorPicker;
-	}
-
-	private ChoiceBox<LayerManager.Layer> leftMenuChoiceBox() {
-		ChoiceBox<LayerManager.Layer> indexButton = new ChoiceBox<>();
-
-		for (LayerManager.Layer i : indexer) {
-			indexButton.getItems().add(i);
-		}
-
-		indexButton.setValue(indexer.getLayer());
-		indexButton.setOnAction(event -> {
-			indexer.setIndex(indexButton.getValue());
-		});
-
-		return indexButton;
 	}
 
 	// #endregion
@@ -252,39 +179,19 @@ public class PaintPane extends BorderPane {
 	// #region Bottom Menu
 
 	private HBox bottomMenu() {
-		List<CheckBox> checkBoxs = bottomMenuCheckBoxs();
+		HBox menu = new PaneCreator<>(HBox::new, 10, 5, "-fx-background-color: #999", node -> {
+			node.setCursor(Cursor.HAND);
+		})
+				.addCheckBoxes(indexer.getAllLayers().stream().toList(), true, (b, v, e) -> {
+					indexer.toggleLayer(v);
+					redrawCanvas();
+				})
+				.finish();
 
-		// Appends
-		HBox menu = new HBox(10);
-		menu.getChildren().addAll(checkBoxs);
-
-		// CSS
-		menu.setPadding(new Insets(5));
-		menu.setStyle("-fx-background-color: #999");
-		menu.setPrefHeight(30);
 		menu.setAlignment(Pos.CENTER);
-
-		for (Node button : menu.getChildren()) {
-			button.setCursor(Cursor.HAND);
-		}
+		menu.setPrefHeight(30);
 
 		return menu;
-	}
-
-	private List<CheckBox> bottomMenuCheckBoxs() {
-		List<CheckBox> checkBoxs = new ArrayList<>();
-
-		for (LayerManager.Layer l : indexer) {
-			CheckBox checkBox = new CheckBox(l.toString());
-			checkBox.setSelected(true);
-			checkBox.setOnAction(event -> {
-				indexer.toggleLayer(l);
-				redrawCanvas();
-			});
-			checkBoxs.add(checkBox);
-		}
-
-		return checkBoxs;
 	}
 
 	// #endregion
