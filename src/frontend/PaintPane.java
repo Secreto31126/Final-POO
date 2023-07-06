@@ -1,12 +1,14 @@
 package frontend;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
 import backend.CanvasState;
 import backend.model.*;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
@@ -14,6 +16,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
@@ -32,6 +35,11 @@ public class PaintPane extends BorderPane {
 	 * Figure buttons' manager
 	 */
 	private final FigureButtons figureButtons = new FigureButtons();
+
+	/**
+	 * Index manager
+	 */
+	private final LayerManager indexer = new LayerManager(Arrays.asList(0, 1, 2));
 
 	/**
 	 * The currently selected figure format.
@@ -58,11 +66,6 @@ public class PaintPane extends BorderPane {
 	 */
 	private Figure<Color> selectedFigure;
 
-	/**
-	 * Z-index de la figura
-	 */
-	private int z = 0;
-
 	// #endregion
 
 	/**
@@ -77,7 +80,7 @@ public class PaintPane extends BorderPane {
 
 		setLeft(leftMenu());
 		setRight(canvas());
-		setBottom(null);
+		setBottom(bottomMenu());
 		setTop(null);
 	}
 
@@ -115,22 +118,27 @@ public class PaintPane extends BorderPane {
 		List<ToggleButton> toggleButtons = leftMenuToggleButtons();
 		List<Button> buttons = leftMenuButtons();
 		Slider slider = leftMenuSlider();
-		ColorPicker[] colorPickers = leftMenuColorPicker();
+		List<ColorPicker> colorPickers = leftMenuColorPicker();
+		ChoiceBox<LayerManager.Layer> choiceBox = leftMenuChoiceBox();
 
-		VBox buttonsBox = new VBox(10);
-		buttonsBox.getChildren().addAll(toggleButtons);
-		buttonsBox.getChildren().addAll(buttons);
-		buttonsBox.getChildren().add(slider);
-		buttonsBox.getChildren().addAll(colorPickers);
-		buttonsBox.setPadding(new Insets(5));
-		buttonsBox.setStyle("-fx-background-color: #999");
-		buttonsBox.setPrefWidth(100);
+		// Appends
+		VBox menu = new VBox(10);
+		menu.getChildren().addAll(toggleButtons);
+		menu.getChildren().addAll(buttons);
+		menu.getChildren().add(slider);
+		menu.getChildren().addAll(colorPickers);
+		menu.getChildren().add(choiceBox);
 
-		for (Node button : buttonsBox.getChildren()) {
+		// CSS
+		menu.setPadding(new Insets(5));
+		menu.setStyle("-fx-background-color: #999");
+		menu.setPrefWidth(100);
+
+		for (Node button : menu.getChildren()) {
 			button.setCursor(Cursor.HAND);
 		}
 
-		return buttonsBox;
+		return menu;
 	}
 
 	private List<ToggleButton> leftMenuToggleButtons() {
@@ -202,26 +210,81 @@ public class PaintPane extends BorderPane {
 		return slider;
 	}
 
-	ColorPicker[] leftMenuColorPicker() {
-		ColorPicker[] colorPicker = new ColorPicker[2];
+	private List<ColorPicker> leftMenuColorPicker() {
+		ArrayList<ColorPicker> colorPicker = new ArrayList<>();
 
-		colorPicker[0] = new ColorPicker(this.format.getFillColor());
-		colorPicker[0].setPrefWidth(100);
-		colorPicker[0].setOnAction(event -> {
-			this.format.setFillColor(colorPicker[0].getValue());
+		ColorPicker inner = new ColorPicker(this.format.getFillColor());
+		inner.setOnAction(event -> {
+			this.format.setFillColor(inner.getValue());
 			ifSelectedSetFormat(format);
 			redrawCanvas();
 		});
+		colorPicker.add(inner);
 
-		colorPicker[1] = new ColorPicker(this.format.getStrokeColor());
-		colorPicker[1].setPrefWidth(100);
-		colorPicker[1].setOnAction(event -> {
-			this.format.setStrokeColor(colorPicker[1].getValue());
+		ColorPicker outer = new ColorPicker(this.format.getStrokeColor());
+		outer.setOnAction(event -> {
+			this.format.setStrokeColor(outer.getValue());
 			ifSelectedSetFormat(format);
 			redrawCanvas();
 		});
+		colorPicker.add(outer);
 
 		return colorPicker;
+	}
+
+	private ChoiceBox<LayerManager.Layer> leftMenuChoiceBox() {
+		ChoiceBox<LayerManager.Layer> indexButton = new ChoiceBox<>();
+
+		for (LayerManager.Layer i : indexer) {
+			indexButton.getItems().add(i);
+		}
+
+		indexButton.setValue(indexer.getLayer());
+		indexButton.setOnAction(event -> {
+			indexer.setIndex(indexButton.getValue());
+		});
+
+		return indexButton;
+	}
+
+	// #endregion
+
+	// #region Bottom Menu
+
+	private HBox bottomMenu() {
+		List<CheckBox> checkBoxs = bottomMenuCheckBoxs();
+
+		// Appends
+		HBox menu = new HBox(10);
+		menu.getChildren().addAll(checkBoxs);
+
+		// CSS
+		menu.setPadding(new Insets(5));
+		menu.setStyle("-fx-background-color: #999");
+		menu.setPrefHeight(30);
+		menu.setAlignment(Pos.CENTER);
+
+		for (Node button : menu.getChildren()) {
+			button.setCursor(Cursor.HAND);
+		}
+
+		return menu;
+	}
+
+	private List<CheckBox> bottomMenuCheckBoxs() {
+		List<CheckBox> checkBoxs = new ArrayList<>();
+
+		for (LayerManager.Layer l : indexer) {
+			CheckBox checkBox = new CheckBox(l.toString());
+			checkBox.setSelected(true);
+			checkBox.setOnAction(event -> {
+				indexer.toggleLayer(l);
+				redrawCanvas();
+			});
+			checkBoxs.add(checkBox);
+		}
+
+		return checkBoxs;
 	}
 
 	// #endregion
@@ -237,7 +300,7 @@ public class PaintPane extends BorderPane {
 			return;
 		}
 
-		Figure<Color> newFigure = figureButtons.createFigure(gc, startPoint, endPoint, z, format);
+		Figure<Color> newFigure = figureButtons.createFigure(gc, startPoint, endPoint, indexer.getLayer(), format);
 		if (newFigure != null) {
 			canvasState.addFigure(newFigure);
 		}
@@ -294,7 +357,7 @@ public class PaintPane extends BorderPane {
 	private void redrawCanvas() {
 		gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-		for (Figure<Color> figure : canvasState) {
+		for (Figure<Color> figure : canvasState.getFigures(indexer.getActiveIndexes())) {
 			figure.draw(figure == selectedFigure);
 		}
 	}

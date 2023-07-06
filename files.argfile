@@ -10,7 +10,7 @@ src/backend/CanvasState.java
 src/frontend/AppLauncher.java
 src/frontend/AppMenuBar.java
 src/frontend/MainFrame.java
-src/frontend/Button.java
 src/frontend/FigureButtons.java
+src/frontend/LayerManager.java
 src/frontend/PaintPane.java
 src/frontend/StatusPane.java
