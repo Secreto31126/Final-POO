@@ -1,6 +1,5 @@
 package backend;
 
-import backend.model.Figure;
 import backend.model.TimeLineException;
 import backend.model.Point;
 

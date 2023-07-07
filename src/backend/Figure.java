@@ -1,7 +1,12 @@
-package backend.model;
+package backend;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import backend.model.Format;
+import backend.model.Painter;
+import backend.model.Point;
+import backend.model.TimeLineException;
 
 public abstract class Figure<Color> {
 

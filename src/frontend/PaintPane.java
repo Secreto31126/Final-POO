@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 
 import backend.CanvasState;
+import backend.Figure;
 import backend.model.*;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
