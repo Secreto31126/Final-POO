@@ -215,10 +215,16 @@ public class PaintPane extends BorderPane {
 				})
 				.addButton("Deshacer", (node, event) -> {
 					undoConsumer.accept("Now I do");
+					if (selectedFigure != null) {
+						selectedFigure.backward();
+					}
 					redrawCanvas();
 				})
 				.addButton("Rehacer", (node, event) -> {
 					redoConsumer.accept("So do I");
+					if (selectedFigure != null) {
+						selectedFigure.forward();
+					}
 					redrawCanvas();
 				})
 				.withLabel("Neither this one", l -> {
