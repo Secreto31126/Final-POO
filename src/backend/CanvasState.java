@@ -1,6 +1,7 @@
 package backend;
 
 import backend.model.Figure;
+import backend.model.Figure.TimeLineException;
 import backend.model.Point;
 
 import java.util.ArrayList;
@@ -20,6 +21,12 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     private final SortedMap<Integer, ArrayList<Figure<Color>>> hash = new TreeMap<>();
 
     /**
+     * Stores a list of figures changed step by step.
+     */
+    private final List<Figure<Color>> versions = new ArrayList<>();
+    private int index = -1;
+
+    /**
      * Add a figure to the canvas state.
      * 
      * @param figure The figure to add.
@@ -27,15 +34,17 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     public void addFigure(Figure<Color> figure) {
         hash.putIfAbsent(figure.getZ(), new ArrayList<>());
         hash.get(figure.getZ()).add(figure);
+        register(figure);
     }
 
     /**
-     * Remove a figure from the canvas state.
+     * Remove a figure from the canvas, the figure remains but it isn't visible any more.
      * 
      * @param figure The figure to remove.
      */
     public void deleteFigure(Figure<Color> figure) {
-        hash.get(figure.getZ()).remove(figure);
+        figure.errase();
+        register(figure);
     }
 
     @Override
@@ -66,9 +75,8 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * @param p The point to check.
      * @return The figures that contain the point.
      */
-    @SuppressWarnings("unchecked")
-    public Figure<Color>[] getAll(Point p) {
-        return figureContains(p).toArray(Figure[]::new);
+    public List<Figure<Color>> getAll(Point p) {
+        return figureContains(p).toList();
     }
 
     /**
@@ -79,6 +87,26 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      */
     public Figure<Color> getAny(Point p) {
         return figureContains(p).reduce((f, s) -> s).orElse(null);
+    }
+
+    /**
+     * Allows undoing if there are previous states.
+     */
+    public void backward() {
+        if(index == 0) {
+            throw new TimeLineException("backwards");
+        }
+        versions.get(index--).backward();
+    }
+
+    /**
+     * Allows to redo things in canvas if there are "future" changes.
+     */
+    public void forward() {
+        if(index == versions.size()) {
+            throw new TimeLineException("forward");
+        }
+        versions.get(index++).forward();
     }
 
     /**
@@ -102,4 +130,15 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     private List<Figure<Color>> getFigures() {
         return stream().toList();
     }
+
+    /**
+     * Allows to update the list of versions.
+     * 
+     * @param figure is the changed or added figure.
+     */
+    private void register(Figure<Color> figure) {
+        versions.subList(0, index + 1);
+        versions.add(figure);
+    }
+
 }
