@@ -123,7 +123,9 @@ public class Rectangle<Color> implements Figure<Color> {
      */
     private void register() {
         CannonEvent<Rectangle<Color>, Color> event = new CannonEvent<>(this);
+        this.versions = new ArrayList<>(this.versions.subList(0, index + 1));
         this.versions.add(event);
+        index++;
     }
 
     private void mimic() {
