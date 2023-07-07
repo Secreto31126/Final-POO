@@ -38,7 +38,8 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
-     * Remove a figure from the canvas, the figure remains but it isn't visible any more.
+     * Remove a figure from the canvas, the figure remains but it isn't visible any
+     * more.
      * 
      * @param figure The figure to remove.
      */
@@ -94,7 +95,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * Allows undoing if there are previous states.
      */
     public void backward() {
-        if(index == 0) {
+        if (index == 0) {
             throw new TimeLineException("backwards");
         }
         versions.get(index--).backward();
@@ -104,7 +105,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * Allows to redo things in canvas if there are "future" changes.
      */
     public void forward() {
-        if(index == versions.size()) {
+        if (index == versions.size()) {
             throw new TimeLineException("forward");
         }
         versions.get(index++).forward();
