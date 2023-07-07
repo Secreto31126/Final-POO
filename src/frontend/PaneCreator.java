@@ -283,13 +283,47 @@ public class PaneCreator<T extends Pane> {
 
     /**
      * Prepends a label to the next node.
+     * Fine tunes the label.
+     * 
+     * @param s    The text of the label.
+     * @param tune The fine tune to apply to the label.
+     * @return Self, for chaining
+     */
+    public PaneCreator<T> useLabel(String s, FineTune<Label> tune) {
+        label = new Label(s);
+        tune.guitar(label);
+        return this;
+    }
+
+    /**
+     * Prepends a label to the next node.
      * 
      * @param s The text of the label.
      * @return Self, for chaining
      */
     public PaneCreator<T> useLabel(String s) {
-        label = new Label(s);
-        return this;
+        return useLabel(s, noop());
+    }
+
+    /**
+     * Postpends a label to the previous node.
+     * Fine tunes the label.
+     * 
+     * @param s    The text of the label.
+     * @param tune The fine tune to apply to the label.
+     * @return Self, for chaining
+     */
+    public PaneCreator<T> withLabel(String s, FineTune<Label> tune) {
+        Optional<Node> last = pane.getChildren().stream().reduce((a, b) -> b);
+
+        if (!last.isPresent()) {
+            throw new IllegalStateException("No node to add label to");
+        }
+
+        Label label = new Label(s);
+        tune.guitar(label);
+
+        return add(label, last.get());
     }
 
     /**
@@ -299,13 +333,7 @@ public class PaneCreator<T extends Pane> {
      * @return Self, for chaining
      */
     public PaneCreator<T> withLabel(String s) {
-        Optional<Node> last = pane.getChildren().stream().reduce((a, b) -> b);
-
-        if (!last.isPresent()) {
-            throw new IllegalStateException("No node to add label to");
-        }
-
-        return add(new Label(s), last.get());
+        return withLabel(s, noop());
     }
 
     // #endregion
