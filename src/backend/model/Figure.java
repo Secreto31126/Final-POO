@@ -1,11 +1,33 @@
 package backend.model;
 
-public interface Figure<Color> {
+import java.util.ArrayList;
+import java.util.List;
+
+public abstract class Figure<Color> {
+
+    private final Painter<Color> painter;
+
+    private int z;
+    private Format<Color> format;
+    private boolean visible = false;
+    private List<CannonEvent<Figure<Color>>> versions;
+    private int index = -1;
+
+    public Figure(int z, Format<Color> format, Painter<Color> painter) {
+        this.z = z;
+        setFormat(format, false);
+        this.painter = painter;
+        this.versions = new ArrayList<>();
+        register();
+        this.visible = true;
+        register();
+    }
+
     /**
      * Functional interface to create a figure.
      */
     @FunctionalInterface
-    interface FigureFactory {
+    public interface FigureFactory {
         <Color> Figure<Color> create(Point startPoint, Point endPoint, int z, Format<Color> format,
                 Painter<Color> painter);
     }
@@ -15,11 +37,18 @@ public interface Figure<Color> {
      * 
      * @return the layer of the figure.
      */
-    int getZ();
+    public int getZ() {
+        return z;
+    }
 
-    void setZ(int z, boolean register);
+    public void setZ(int z, boolean register) {
+        this.z = z;
+        if (register) {
+            register();
+        }
+    }
 
-    default void setZ(int z) {
+    public void setZ(int z) {
         setZ(z, true);
     }
 
@@ -28,17 +57,28 @@ public interface Figure<Color> {
      * 
      * @return the format of the figure.
      */
-    Format<Color> getFormat();
+    public Format<Color> getFormat() {
+        return format;
+    }
 
     /**
      * Copy a format.
      * 
      * @param format the format to copy.
      */
-    void setFormat(Format<Color> format, boolean register);
+    public void setFormat(Format<Color> format, boolean register) {
+        this.format = new Format<>(format);
+        if (register) {
+            register();
+        }
+    }
 
-    default void setFormat(Format<Color> format) {
+    public void setFormat(Format<Color> format) {
         setFormat(format, true);
+    }
+
+    protected Painter<Color> getPainter() {
+        return painter;
     }
 
     /**
@@ -46,21 +86,28 @@ public interface Figure<Color> {
      * 
      * @return the visibility status.
      */
-    boolean isVisible();
+    public boolean isVisible() {
+        return visible;
+    }
 
-    void setVisibility(boolean visibility);
+    public void setVisibility(boolean visibility) {
+        this.visible = visibility;
+    }
 
     /**
      * Hide the figure.
      */
-    void errase();
+    public void errase() {
+        setVisibility(false);
+        register();
+    }
 
     /**
      * Draw the figure.
      * 
      * @param selected indicates whether the figure should be highlighted.
      */
-    void draw(boolean selected);
+    public abstract void draw(boolean selected);
 
     /**
      * Move the figure.
@@ -68,7 +115,7 @@ public interface Figure<Color> {
      * @param startPoint the initial position of the figure.
      * @param endPoint   the final position of the figure.
      */
-    default void move(Point startPoint, Point endPoint) {
+    public void move(Point startPoint, Point endPoint) {
         move(endPoint.diff(startPoint));
     }
 
@@ -77,7 +124,7 @@ public interface Figure<Color> {
      * 
      * @param diffPoint a point containing the difference to move.
      */
-    void move(Point diffPoint);
+    public abstract void move(Point diffPoint);
 
     /**
      * Check if the figure contains the coordinates (x, y).
@@ -85,28 +132,59 @@ public interface Figure<Color> {
      * @param x the x coordinate of the point to check.
      * @param y the y coordinate of the point to check.
      */
-    boolean contains(double x, double y);
+    public abstract boolean contains(double x, double y);
 
     /**
      * Check if the figure contains the point.
      * 
      * @param point the point to check.
      */
-    default boolean contains(Point point) {
+    public boolean contains(Point point) {
         return contains(point.x(), point.y());
+    }
+
+    private void setTimeTravel(int year) {
+        if (year < 0) {
+            throw new TimeLineException("backwards");
+        }
+
+        if (year >= versions.size()) {
+            throw new TimeLineException("forward");
+        }
+
+        index = year;
+    }
+
+    /**
+     * Allows to show older version of the figure.
+     */
+    public void backward() {
+        setTimeTravel(index - 1);
+        mimic();
     }
 
     /**
      * Allows to show newer version of the figure.
      */
-    void forward();
+    public void forward() {
+        setTimeTravel(index + 1);
+        mimic();
+    }
+
+    private void register() {
+        CannonEvent<Figure<Color>> event = new CannonEvent<>(this);
+        this.versions = new ArrayList<>(this.versions.subList(0, ++index));
+        this.versions.add(event);
+    }
 
     /**
-     * Allows to show older version of the figure.
+     * Register must be done after a modification, not before.
      */
-    void backward();
+    private void mimic() {
+        versions.get(index).mimic(this);
+    }
 
-    class CannonEvent<T extends Figure<Color>, Color> {
+    private class CannonEvent<T extends Figure<Color>> {
 
         private final int z;
         private final Format<Color> format;
@@ -122,16 +200,6 @@ public interface Figure<Color> {
             figure.setFormat(format, false);
             figure.setZ(z, false);
             figure.setVisibility(visible);
-        }
-
-    }
-
-    class TimeLineException extends RuntimeException {
-
-        private static final String MESSAGE = "Yo, can't go ";
-
-        public TimeLineException(String dir) {
-            super(MESSAGE + dir);
         }
 
     }
