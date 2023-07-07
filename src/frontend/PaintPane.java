@@ -25,6 +25,8 @@ public class PaintPane extends BorderPane {
 	private final Canvas canvas = new Canvas(800, 600);
 	private final GraphicsContext gc = canvas.getGraphicsContext2D();
 	private final Consumer<String> statusConsumer;
+	private Consumer<String> undoConsumer;
+	private Consumer<String> redoConsumer;
 
 	/**
 	 * Figure buttons' manager
@@ -208,16 +210,20 @@ public class PaintPane extends BorderPane {
 		HBox menu = new PaneCreator<>(HBox::new, 10, 5, "-fx-background-color: #999", node -> {
 			node.setCursor(Cursor.HAND);
 		})
-				.useLabel("Idk how we will update this")
+				.useLabel("Idk how we will update this", l -> {
+					undoConsumer = l::setText;
+				})
 				.addButton("Deshacer", (node, event) -> {
-					// canvasState.undo();
+					undoConsumer.accept("Now I do");
 					redrawCanvas();
 				})
 				.addButton("Rehacer", (node, event) -> {
-					// canvasState.undo();
+					redoConsumer.accept("So do I");
 					redrawCanvas();
 				})
-				.withLabel("Neither this one")
+				.withLabel("Neither this one", l -> {
+					redoConsumer = l::setText;
+				})
 				.finish();
 
 		menu.setAlignment(Pos.CENTER);
