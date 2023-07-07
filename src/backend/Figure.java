@@ -11,6 +11,7 @@ import backend.model.TimeLineException;
 public abstract class Figure<Color> {
 
     private final Painter<Color> painter;
+    private final int id;
 
     private int z;
     private Format<Color> format;
@@ -25,9 +26,10 @@ public abstract class Figure<Color> {
         setFormat(format, false);
         this.painter = painter;
         this.versions = new ArrayList<>();
-        register();
+        register("Creación de ");
         this.visible = true;
-        register();
+        register("Creación de ");
+        this.id = getCount();
     }
 
     /**
@@ -51,7 +53,7 @@ public abstract class Figure<Color> {
     public void setZ(int z, boolean register) {
         this.z = z;
         if (register) {
-            register();
+            register("Cambio de capa de ");
         }
     }
 
@@ -76,7 +78,7 @@ public abstract class Figure<Color> {
     public void setFormat(Format<Color> format, boolean register) {
         this.format = new Format<>(format);
         if (register) {
-            register();
+            register("Cambio del formato de ");
         }
     }
 
@@ -106,8 +108,14 @@ public abstract class Figure<Color> {
      */
     public void errase() {
         setVisibility(false);
-        register();
+        register("Borrado de ");
     }
+
+    protected int getID() {
+        return id;
+    }
+
+    protected abstract int getCount();
 
     /**
      * Draw the figure.
@@ -178,6 +186,16 @@ public abstract class Figure<Color> {
         mimic();
     }
 
+    public String currentCanonEventDescription() {
+        return new StringBuilder(versions.get(index).toString()).append(this).toString();
+    }
+
+    public String nextCanonEvent() {
+        return new StringBuilder(versions.get(index + 1).toString()).append(this).toString();
+    }
+
+    public abstract String withCoordinates();
+
     /**
      * Set the on update function.
      * 
@@ -189,8 +207,8 @@ public abstract class Figure<Color> {
         this.onUpdate = update;
     }
 
-    private void register() {
-        CannonEvent<Figure<Color>> event = new CannonEvent<>(this);
+    private void register(String description) {
+        CannonEvent<Figure<Color>> event = new CannonEvent<>(this, description);
         this.versions = new ArrayList<>(this.versions.subList(0, ++index));
         this.versions.add(event);
         if (onUpdate != null) {
@@ -210,17 +228,24 @@ public abstract class Figure<Color> {
         private final int z;
         private final Format<Color> format;
         private final boolean visible;
+        private final String description;
 
-        public CannonEvent(T figure) {
+        public CannonEvent(T figure, String description) {
             this.z = figure.getZ();
             this.format = figure.getFormat();
             this.visible = figure.isVisible();
+            this.description = description;
         }
 
         public void mimic(T figure) {
             figure.setFormat(format, false);
             figure.setZ(z, false);
             figure.setVisibility(visible);
+        }
+
+        @Override
+        public String toString() {
+            return description;
         }
 
     }

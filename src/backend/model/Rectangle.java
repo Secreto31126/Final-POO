@@ -6,6 +6,8 @@ public class Rectangle<Color> extends Figure<Color> {
 
     private Point topLeft, bottomRight;
 
+    private static int count = 1;
+
     public Rectangle(Point topLeft, Point bottomRight, int z, Format<Color> format, Painter<Color> painter) {
         super(z, format, painter);
         this.topLeft = topLeft;
@@ -33,7 +35,12 @@ public class Rectangle<Color> extends Figure<Color> {
 
     @Override
     public String toString() {
-        return String.format("Rectángulo [ %s , %s ]", topLeft, bottomRight);
+        return String.format("Rectángulo %d", getID());
+    }
+
+    @Override
+    public String withCoordinates() {
+        return String.format("%s [ %s , %s ]", this, topLeft, bottomRight);
     }
 
     protected Point getTopLeft() {
@@ -42,6 +49,11 @@ public class Rectangle<Color> extends Figure<Color> {
 
     protected Point getBottomRight() {
         return bottomRight;
+    }
+
+    @Override
+    protected int getCount() {
+        return count++;
     }
 
 }

@@ -15,6 +15,8 @@ public class Ellipse<Color> extends Figure<Color> {
 
     private Point centerPoint;
 
+    private static int count = 1;
+
     public Ellipse(Point startPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter) {
         super(z, format, painter);
 
@@ -46,7 +48,12 @@ public class Ellipse<Color> extends Figure<Color> {
 
     @Override
     public String toString() {
-        return String.format("Elipse [Centro: %s, DMayor: %.2f, DMenor: %.2f]", centerPoint, sMayorAxis, sMinorAxis);
+        return String.format("Elipse %d", getID());
+    }
+
+    @Override
+    public String withCoordinates() {
+        return String.format("%s [Centro: %s, DMayor: %.2f, DMenor: %.2f]", this, centerPoint, sMayorAxis, sMinorAxis);
     }
 
     protected Point getCenterPoint() {
@@ -59,6 +66,11 @@ public class Ellipse<Color> extends Figure<Color> {
 
     protected double getsMinorAxis() {
         return sMinorAxis;
+    }
+
+    @Override
+    protected int getCount() {
+        return count++;
     }
 
 }

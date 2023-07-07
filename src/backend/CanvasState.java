@@ -72,9 +72,11 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
             return remaining;
         }
 
-        public String figureString() {
-            return figure() != null ? figure().toString() : "";
-        }
+        public String getOrDefault() {
+            return figure() != null ? figureString() : "";
+        } 
+
+        protected abstract String figureString();
 
         public static class Right<Color> extends Pair<Color> {
             public Right(Figure<Color> figure, int remaining) {
@@ -82,8 +84,13 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
             }
 
             @Override
+            protected String figureString() {
+                return figure().nextCanonEvent();
+            }
+
+            @Override
             public String toString() {
-                return String.format("(%d) %-40.40s", remaining(), figureString());
+                return String.format("(%d) %-40.40s", remaining(), getOrDefault());
             }
         }
 
@@ -93,8 +100,13 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
             }
 
             @Override
+            protected String figureString() {
+                return figure().currentCanonEventDescription();
+            }
+
+            @Override
             public String toString() {
-                return String.format("%40.40s (%d)", figureString(), remaining());
+                return String.format("%40.40s (%d)", getOrDefault(), remaining());
             }
         }
     }
