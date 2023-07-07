@@ -100,7 +100,7 @@ public class Ellipse<Color> implements Figure<Color> {
 
     @Override
     public void backward() {
-        if (index == 0) {
+        if (index < 1) {
             throw new TimeLineException("backwards");
         }
         index--;
@@ -109,7 +109,7 @@ public class Ellipse<Color> implements Figure<Color> {
 
     @Override
     public void forward() {
-        if (index == versions.size()) {
+        if (index >= versions.size() - 1) {
             throw new TimeLineException("forward");
         }
         index++;
@@ -138,7 +138,9 @@ public class Ellipse<Color> implements Figure<Color> {
      */
     private void register() {
         CannonEvent<Ellipse<Color>, Color> event = new CannonEvent<>(this);
+        this.versions = new ArrayList<>(this.versions.subList(0, index + 1));
         this.versions.add(event);
+        index++;
     }
 
     private void mimic() {
