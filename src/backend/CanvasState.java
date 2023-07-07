@@ -38,11 +38,44 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     private ArrayList<Integer> layers = new ArrayList<>();
 
     /**
+     * The callback to notify timeline update.
+     */
+    private onTimeLineUpdate<Color> onTimeLineUpdate = null;
+
+    /**
      * Functional interface to recieve figure updates.
      */
     @FunctionalInterface
     interface onUpdate<Color> {
         void notify(Figure<Color> figure);
+    }
+
+    /**
+     * Yes, this is yet another class to just get a nice toString.
+     */
+    public record Pair<Color>(Figure<Color> figure, int remaining) {
+        @Override
+        public String toString() {
+            return String.format("%s (%d)", figure != null ? figure : "", remaining);
+        }
+    }
+
+    /**
+     * Functional interface to send timeline updates.
+     */
+    @FunctionalInterface
+    public interface onTimeLineUpdate<Color> {
+        /**
+         * Notify the timeline update.
+         * 
+         * @param left  The pair (figure; number) of steps available to undo.
+         * @param right The number of steps available to redo.
+         */
+        void notify(Pair<Color> left, Pair<Color> right);
+    }
+
+    public void setOnTimeLineUpdate(onTimeLineUpdate<Color> onTimeLineUpdate) {
+        this.onTimeLineUpdate = onTimeLineUpdate;
     }
 
     /**
@@ -121,7 +154,10 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
             throw new TimeLineException("forward");
         }
 
-        return index = year;
+        index = year;
+        notifyTVA();
+
+        return index;
     }
 
     /**
@@ -129,15 +165,22 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * 
      * @return true if there are no more states to undo.
      */
-    public boolean backward() {
+    public void backward() {
         Figure<Color> figure = versions.get(index);
 
         if (figure == null) {
-            return true;
+            return;
         }
 
         figure.backward();
-        return setTimeTravel(index - 1) < 1;
+        setTimeTravel(index - 1);
+    }
+
+    public int remainingUndo() {
+        /**
+         * -1 isn't necessary since the first registry is null.
+         */
+        return index;
     }
 
     /**
@@ -145,9 +188,12 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * 
      * @return true if there are no more states to redo.
      */
-    public boolean forward() {
+    public void forward() {
         versions.get(setTimeTravel(index + 1)).forward();
-        return index >= versions.size() - 1;
+    }
+
+    public int remainingRedo() {
+        return versions.size() - index - 1;
     }
 
     /**
@@ -190,5 +236,24 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     private void register(Figure<Color> figure) {
         this.versions = new ArrayList<>(versions.subList(0, ++index));
         versions.add(figure);
+        notifyTVA();
+    }
+
+    /**
+     * {@link https://es.wikipedia.org/wiki/Autoridad_de_Variaci%C3%B3n_Temporal}
+     * 
+     * @apiNote The TVA should be informed AFTER the index time traveled,
+     *          since left and right are calculated from the current index.
+     */
+    private void notifyTVA() {
+        if (onTimeLineUpdate != null) {
+            int remainingUndo = remainingUndo();
+            int remainingRedo = remainingRedo();
+
+            Figure<Color> left = remainingUndo > 0 ? versions.get(index) : null;
+            Figure<Color> right = remainingRedo > 0 ? versions.get(index + 1) : null;
+
+            onTimeLineUpdate.notify(new Pair<>(left, remainingUndo), new Pair<>(right, remainingRedo));
+        }
     }
 }

@@ -78,6 +78,14 @@ public class PaintPane extends BorderPane {
 		this.canvasState = canvasState;
 		this.statusConsumer = statusPane::updateStatus;
 
+		// Set the callbacks
+		canvasState.setOnTimeLineUpdate((undo, redo) -> {
+			undoConsumer.accept(undo.remaining() == 0);
+			undoLabelConsumer.accept(undo.toString());
+			redoConsumer.accept(redo.remaining() == 0);
+			redoLabelConsumer.accept(redo.toString());
+		});
+
 		setLeft(leftMenu());
 		setRight(canvas());
 		setBottom(bottomMenu());
@@ -213,22 +221,24 @@ public class PaintPane extends BorderPane {
 		HBox menu = new PaneCreator<>(HBox::new, 10, 5, "-fx-background-color: #999", node -> {
 			node.setCursor(Cursor.HAND);
 		})
-				.useLabel("Idk how we will update this", l -> {
+				.useLabel("(0)", l -> {
 					undoLabelConsumer = l::setText;
 				})
 				.addButton("Deshacer", (node, event) -> {
-					undoLabelConsumer.accept("Now I do");
+					canvasState.backward();
 					redrawCanvas();
 				}, b -> {
 					undoConsumer = b::setDisable;
+					undoConsumer.accept(true);
 				})
 				.addButton("Rehacer", (node, event) -> {
-					redoLabelConsumer.accept("So do I");
+					canvasState.forward();
 					redrawCanvas();
 				}, b -> {
 					redoConsumer = b::setDisable;
+					redoConsumer.accept(true);
 				})
-				.withLabel("Neither this one", l -> {
+				.withLabel("(0)", l -> {
 					redoLabelConsumer = l::setText;
 				})
 				.finish();
