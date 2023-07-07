@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 
 import backend.CanvasState;
+import backend.Figure;
 import backend.model.*;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -25,8 +26,10 @@ public class PaintPane extends BorderPane {
 	private final Canvas canvas = new Canvas(800, 600);
 	private final GraphicsContext gc = canvas.getGraphicsContext2D();
 	private final Consumer<String> statusConsumer;
-	private Consumer<String> undoConsumer;
-	private Consumer<String> redoConsumer;
+	private Consumer<Boolean> undoConsumer;
+	private Consumer<String> undoLabelConsumer;
+	private Consumer<Boolean> redoConsumer;
+	private Consumer<String> redoLabelConsumer;
 
 	/**
 	 * Figure buttons' manager
@@ -74,6 +77,14 @@ public class PaintPane extends BorderPane {
 	public PaintPane(CanvasState<Color> canvasState, StatusPane statusPane) {
 		this.canvasState = canvasState;
 		this.statusConsumer = statusPane::updateStatus;
+
+		// Set the callbacks
+		canvasState.setOnTimeLineUpdate((undo, redo) -> {
+			undoConsumer.accept(undo.remaining() == 0);
+			undoLabelConsumer.accept(undo.toString());
+			redoConsumer.accept(redo.remaining() == 0);
+			redoLabelConsumer.accept(redo.toString());
+		});
 
 		setLeft(leftMenu());
 		setRight(canvas());
@@ -210,25 +221,25 @@ public class PaintPane extends BorderPane {
 		HBox menu = new PaneCreator<>(HBox::new, 10, 5, "-fx-background-color: #999", node -> {
 			node.setCursor(Cursor.HAND);
 		})
-				.useLabel("Idk how we will update this", l -> {
-					undoConsumer = l::setText;
+				.useLabel("(0)", l -> {
+					undoLabelConsumer = l::setText;
 				})
 				.addButton("Deshacer", (node, event) -> {
-					undoConsumer.accept("Now I do");
-					if (selectedFigure != null) {
-						selectedFigure.backward();
-					}
+					canvasState.backward();
 					redrawCanvas();
+				}, b -> {
+					undoConsumer = b::setDisable;
+					undoConsumer.accept(true);
 				})
 				.addButton("Rehacer", (node, event) -> {
-					redoConsumer.accept("So do I");
-					if (selectedFigure != null) {
-						selectedFigure.forward();
-					}
+					canvasState.forward();
 					redrawCanvas();
+				}, b -> {
+					redoConsumer = b::setDisable;
+					redoConsumer.accept(true);
 				})
-				.withLabel("Neither this one", l -> {
-					redoConsumer = l::setText;
+				.withLabel("(0)", l -> {
+					redoLabelConsumer = l::setText;
 				})
 				.finish();
 

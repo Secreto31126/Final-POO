@@ -1,5 +1,7 @@
 package backend.model;
 
+import backend.Figure;
+
 public class Ellipse<Color> extends Figure<Color> {
 
     /**

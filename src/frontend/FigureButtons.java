@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import backend.Figure;
 import backend.model.*;
 import frontend.LayerManager.Layer;
 import javafx.scene.canvas.GraphicsContext;
