@@ -3,7 +3,7 @@ package backend.model;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Ellipse<Color> implements Figure<Color> {
+public class Ellipse<Color> extends Figure<Color> {
 
     /**
      * Represents the horizontal axis of the ellipse.
@@ -19,7 +19,7 @@ public class Ellipse<Color> implements Figure<Color> {
     private Format<Color> format;
     private Point centerPoint;
     private boolean visible = false;
-    private List<CannonEvent<Ellipse<Color>, Color>> versions;
+    private List<CannonEvent<Ellipse<Color>>> versions;
     private int index = -1;
 
     public Ellipse(Point startPoint, Point endPoint, int z, Format<Color> format, Painter<Color> painter) {
@@ -137,7 +137,7 @@ public class Ellipse<Color> implements Figure<Color> {
      * Register must be done after a modification, not before.
      */
     private void register() {
-        CannonEvent<Ellipse<Color>, Color> event = new CannonEvent<>(this);
+        CannonEvent<Ellipse<Color>> event = new CannonEvent<>(this);
         this.versions = new ArrayList<>(this.versions.subList(0, ++index));
         this.versions.add(event);
     }

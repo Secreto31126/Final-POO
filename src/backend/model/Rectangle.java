@@ -3,7 +3,7 @@ package backend.model;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Rectangle<Color> implements Figure<Color> {
+public class Rectangle<Color> extends Figure<Color> {
 
     private final Painter<Color> painter;
 
@@ -11,7 +11,7 @@ public class Rectangle<Color> implements Figure<Color> {
     private Format<Color> format;
     private Point topLeft, bottomRight;
     private boolean visible = false;
-    private List<CannonEvent<Rectangle<Color>, Color>> versions;
+    private List<CannonEvent<Rectangle<Color>>> versions;
     private int index = -1;
 
     public Rectangle(Point topLeft, Point bottomRight, int z, Format<Color> format, Painter<Color> painter) {
@@ -122,7 +122,7 @@ public class Rectangle<Color> implements Figure<Color> {
      * Register must be done after a modification, not before.
      */
     private void register() {
-        CannonEvent<Rectangle<Color>, Color> event = new CannonEvent<>(this);
+        CannonEvent<Rectangle<Color>> event = new CannonEvent<>(this);
         this.versions = new ArrayList<>(this.versions.subList(0, ++index));
         this.versions.add(event);
     }
