@@ -4,6 +4,7 @@ import backend.model.TimeLineException;
 import backend.model.Point;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -21,21 +22,24 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
 
     /**
      * Stores a list of figures changed step by step.
+     * 
+     * @apiNote The first registry is null to allow undoing the first action.
      */
-    private List<Figure<Color>> versions = new ArrayList<>();
+    private List<Figure<Color>> versions = Arrays.asList((Figure<Color>) null);
 
     /**
      * Stores the current index of the versions list.
-     * 
-     * @apiNote Indexs starts at -1
      */
-    private int index = -1;
+    private int index = 0;
 
     /**
      * Stores the VISIBLE layers of the canvas.
      */
     private ArrayList<Integer> layers = new ArrayList<>();
 
+    /**
+     * Functional interface to recieve figure updates.
+     */
     @FunctionalInterface
     interface onUpdate<Color> {
         void notify(Figure<Color> figure);
@@ -122,16 +126,28 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
 
     /**
      * Allows undoing if there are previous states.
+     * 
+     * @return true if there are no more states to undo.
      */
-    public void backward() {
-        versions.get(setTimeTravel(index - 1)).backward();
+    public boolean backward() {
+        Figure<Color> figure = versions.get(index);
+
+        if (figure == null) {
+            return true;
+        }
+
+        figure.backward();
+        return setTimeTravel(index - 1) < 1;
     }
 
     /**
      * Allows to redo things in canvas if there are "future" changes.
+     * 
+     * @return true if there are no more states to redo.
      */
-    public void forward() {
+    public boolean forward() {
         versions.get(setTimeTravel(index + 1)).forward();
+        return index >= versions.size() - 1;
     }
 
     /**
