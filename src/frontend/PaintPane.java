@@ -148,9 +148,15 @@ public class PaintPane extends BorderPane {
 				})
 				.useLabel("Borde")
 				.addSlider(0, 50, 1, (observable, oldValue, newValue) -> {
-					this.format.setStrokeSize(newValue.intValue());
-					ifSelectedSetFormat(format);
-					redrawCanvas();
+					// Why don't use the obserbable? Because it breaks the records creator,
+					// making the figure think there where thousands of changes.
+					// Although it looked cool, it was not the intended behaviour.
+				}, s -> {
+					s.setOnMouseReleased(e -> {
+						this.format.setStrokeSize(s.getValue());
+						ifSelectedSetFormat(format);
+						redrawCanvas();
+					});
 				})
 				.addColorPicker(this.format.getStrokeColor(), (node, event) -> {
 					this.format.setStrokeColor(node.getValue());
