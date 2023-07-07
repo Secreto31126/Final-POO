@@ -18,7 +18,7 @@ public class Ellipse<Color> implements Figure<Color> {
     private int z;
     private Format<Color> format;
     private Point centerPoint;
-    private boolean visible = true;
+    private boolean visible = false;
     private List<CannonEvent<Ellipse<Color>, Color>> versions;
     private int index = -1;
 
@@ -33,6 +33,8 @@ public class Ellipse<Color> implements Figure<Color> {
         setFormat(format, false);
         this.painter = painter;
         this.versions = new ArrayList<>();
+        register();
+        this.visible = true;
         register();
     }
 

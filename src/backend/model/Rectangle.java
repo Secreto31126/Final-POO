@@ -10,7 +10,7 @@ public class Rectangle<Color> implements Figure<Color> {
     private int z;
     private Format<Color> format;
     private Point topLeft, bottomRight;
-    private boolean visible = true;
+    private boolean visible = false;
     private List<CannonEvent<Rectangle<Color>, Color>> versions;
     private int index = -1;
 
@@ -21,6 +21,8 @@ public class Rectangle<Color> implements Figure<Color> {
         setFormat(format, false);
         this.painter = painter;
         this.versions = new ArrayList<>();
+        register();
+        this.visible = true;
         register();
     }
 
