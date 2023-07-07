@@ -66,6 +66,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
                 .filter(e -> z.contains(e.getKey())) // Future me: The e.getKey() prevents you from doing z::contains
                 .map(e -> e.getValue())
                 .flatMap(List::stream)
+                .filter(Figure<Color>::isVisible)
                 .toList();
     }
 
@@ -119,7 +120,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     private Stream<Figure<Color>> figureContains(Point p) {
-        return stream().filter(f -> f.contains(p));
+        return stream().filter(f -> f.isVisible() && f.contains(p));
     }
 
     /**
@@ -128,7 +129,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * @return The figures list.
      */
     private List<Figure<Color>> getFigures() {
-        return stream().toList();
+        return stream().filter(Figure<Color>::isVisible).toList();
     }
 
     /**
