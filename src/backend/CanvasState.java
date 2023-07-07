@@ -52,11 +52,50 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
 
     /**
      * Yes, this is yet another class to just get a nice toString.
+     * 
+     * It looked better when it was a record...
      */
-    public record Pair<Color>(Figure<Color> figure, int remaining) {
-        @Override
-        public String toString() {
-            return String.format("%s (%d)", figure != null ? figure : "", remaining);
+    public static abstract class Pair<Color> {
+        private final Figure<Color> figure;
+        private final int remaining;
+
+        public Pair(Figure<Color> figure, int remaining) {
+            this.figure = figure;
+            this.remaining = remaining;
+        }
+
+        public Figure<Color> figure() {
+            return figure;
+        }
+
+        public int remaining() {
+            return remaining;
+        }
+
+        public String figureString() {
+            return figure() != null ? figure().toString() : "";
+        }
+
+        public static class Right<Color> extends Pair<Color> {
+            public Right(Figure<Color> figure, int remaining) {
+                super(figure, remaining);
+            }
+
+            @Override
+            public String toString() {
+                return String.format("(%d) %-40.40s", remaining(), figureString());
+            }
+        }
+
+        public static class Left<Color> extends Pair<Color> {
+            public Left(Figure<Color> figure, int remaining) {
+                super(figure, remaining);
+            }
+
+            @Override
+            public String toString() {
+                return String.format("%40.40s (%d)", figureString(), remaining());
+            }
         }
     }
 
@@ -251,7 +290,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
             Figure<Color> left = remainingUndo > 0 ? versions.get(index) : null;
             Figure<Color> right = remainingRedo > 0 ? versions.get(index + 1) : null;
 
-            onTimeLineUpdate.notify(new Pair<>(left, remainingUndo), new Pair<>(right, remainingRedo));
+            onTimeLineUpdate.notify(new Pair.Left<>(left, remainingUndo), new Pair.Right<>(right, remainingRedo));
         }
     }
 }
