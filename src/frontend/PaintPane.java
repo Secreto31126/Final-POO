@@ -26,8 +26,10 @@ public class PaintPane extends BorderPane {
 	private final Canvas canvas = new Canvas(800, 600);
 	private final GraphicsContext gc = canvas.getGraphicsContext2D();
 	private final Consumer<String> statusConsumer;
-	private Consumer<String> undoConsumer;
-	private Consumer<String> redoConsumer;
+	private Consumer<Boolean> undoConsumer;
+	private Consumer<String> undoLabelConsumer;
+	private Consumer<Boolean> redoConsumer;
+	private Consumer<String> redoLabelConsumer;
 
 	/**
 	 * Figure buttons' manager
@@ -212,24 +214,22 @@ public class PaintPane extends BorderPane {
 			node.setCursor(Cursor.HAND);
 		})
 				.useLabel("Idk how we will update this", l -> {
-					undoConsumer = l::setText;
+					undoLabelConsumer = l::setText;
 				})
 				.addButton("Deshacer", (node, event) -> {
-					undoConsumer.accept("Now I do");
-					if (selectedFigure != null) {
-						selectedFigure.backward();
-					}
+					undoLabelConsumer.accept("Now I do");
 					redrawCanvas();
+				}, b -> {
+					undoConsumer = b::setDisable;
 				})
 				.addButton("Rehacer", (node, event) -> {
-					redoConsumer.accept("So do I");
-					if (selectedFigure != null) {
-						selectedFigure.forward();
-					}
+					redoLabelConsumer.accept("So do I");
 					redrawCanvas();
+				}, b -> {
+					redoConsumer = b::setDisable;
 				})
 				.withLabel("Neither this one", l -> {
-					redoConsumer = l::setText;
+					redoLabelConsumer = l::setText;
 				})
 				.finish();
 
