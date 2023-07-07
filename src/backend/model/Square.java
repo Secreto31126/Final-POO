@@ -12,6 +12,11 @@ public class Square<Color> extends Rectangle<Color> {
 
     @Override
     public String toString() {
-        return String.format("Cuadrado [ %s , %s ]", getTopLeft(), getBottomRight());
+        return String.format("Cuadrado %d", getID());
+    }
+
+    @Override
+    public String withCoordinates() {
+        return String.format("%s [ %s , %s ]", this, getTopLeft(), getBottomRight());
     }
 }
