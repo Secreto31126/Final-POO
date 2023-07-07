@@ -1,6 +1,8 @@
 package backend.model;
 
-public interface Figure<Color> {
+import java.lang.Comparable;
+
+public interface Figure<Color> extends Comparable<Figure<Color>>{
     /**
      * Functional interface to create a figure.
      */
@@ -105,6 +107,11 @@ public interface Figure<Color> {
      * Allows to show older version of the figure.
      */
     void backward();
+
+    @Override
+    default int compareTo(Figure<Color> other) {
+        return (getZ() > other.getZ() ? 1 : -1);
+    }
 
     class CannonEvent<T extends Figure<Color>, Color> {
 
