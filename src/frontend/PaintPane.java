@@ -149,7 +149,7 @@ public class PaintPane extends BorderPane {
 					b.setMinWidth(MIN_WIDTH);
 				})
 				.useLabel("Borde")
-				.addSlider(0, 50, 1, (observable, oldValue, newValue) -> {
+				.addSlider(1, 50, 1, (observable, oldValue, newValue) -> {
 					// Why don't use the obserbable? Because it breaks the records creator,
 					// making the figure think there where thousands of changes.
 					// Although it looked cool, it was not the intended behaviour.
