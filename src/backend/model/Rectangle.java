@@ -1,78 +1,20 @@
 package backend.model;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Rectangle<Color> extends Figure<Color> {
 
-    private final Painter<Color> painter;
-
-    private int z;
-    private Format<Color> format;
     private Point topLeft, bottomRight;
-    private boolean visible = false;
-    private List<CannonEvent<Rectangle<Color>>> versions;
-    private int index = -1;
 
     public Rectangle(Point topLeft, Point bottomRight, int z, Format<Color> format, Painter<Color> painter) {
+        super(z, format, painter);
         this.topLeft = topLeft;
         this.bottomRight = bottomRight;
-        this.z = z;
-        setFormat(format, false);
-        this.painter = painter;
-        this.versions = new ArrayList<>();
-        register();
-        this.visible = true;
-        register();
-    }
-
-    @Override
-    public int getZ() {
-        return z;
-    }
-
-    @Override
-    public void setZ(int z, boolean register) {
-        this.z = z;
-        if (register) {
-            register();
-        }
-    }
-
-    @Override
-    public Format<Color> getFormat() {
-        return format;
-    }
-
-    @Override
-    public void setFormat(Format<Color> format, boolean register) {
-        this.format = new Format<>(format);
-        if (register) {
-            register();
-        }
-    }
-
-    @Override
-    public boolean isVisible() {
-        return visible;
-    }
-
-    @Override
-    public void setVisibility(boolean visibility) {
-        this.visible = visibility;
-    }
-
-    @Override
-    public void errase() {
-        setVisibility(false);
-        register();
     }
 
     @Override
     public void draw(boolean selected) {
         double width = topLeft.diff(bottomRight).abs().x();
         double height = topLeft.diff(bottomRight).abs().y();
-        painter.paint(topLeft.x(), topLeft.y(), width, height, format, selected);
+        getPainter().paint(topLeft.x(), topLeft.y(), width, height, getFormat(), selected);
     }
 
     @Override
@@ -88,24 +30,6 @@ public class Rectangle<Color> extends Figure<Color> {
     }
 
     @Override
-    public void backward() {
-        if (index < 1) {
-            throw new TimeLineException("backwards");
-        }
-        index--;
-        mimic();
-    }
-
-    @Override
-    public void forward() {
-        if (index >= versions.size() - 1) {
-            throw new TimeLineException("forward");
-        }
-        index++;
-        mimic();
-    }
-
-    @Override
     public String toString() {
         return String.format("Rectángulo [ %s , %s ]", topLeft, bottomRight);
     }
@@ -118,16 +42,4 @@ public class Rectangle<Color> extends Figure<Color> {
         return bottomRight;
     }
 
-    /**
-     * Register must be done after a modification, not before.
-     */
-    private void register() {
-        CannonEvent<Rectangle<Color>> event = new CannonEvent<>(this);
-        this.versions = new ArrayList<>(this.versions.subList(0, ++index));
-        this.versions.add(event);
-    }
-
-    private void mimic() {
-        versions.get(index).mimic(this);
-    }
 }

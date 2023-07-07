@@ -1,6 +1,28 @@
 package backend.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class Figure<Color> {
+
+    private final Painter<Color> painter;
+
+    private int z;
+    private Format<Color> format;
+    private boolean visible = false;
+    private List<CannonEvent<Figure<Color>>> versions;
+    private int index = -1;
+
+    public Figure(int z, Format<Color> format, Painter<Color> painter) {
+        this.z = z;
+        setFormat(format, false);
+        this.painter = painter;
+        this.versions = new ArrayList<>();
+        register();
+        this.visible = true;
+        register();
+    }
+
     /**
      * Functional interface to create a figure.
      */
@@ -15,9 +37,16 @@ public abstract class Figure<Color> {
      * 
      * @return the layer of the figure.
      */
-    public abstract int getZ();
+    public int getZ() {
+        return z;
+    }
 
-    public abstract void setZ(int z, boolean register);
+    public void setZ(int z, boolean register) {
+        this.z = z;
+        if (register) {
+            register();
+        }
+    }
 
     public void setZ(int z) {
         setZ(z, true);
@@ -28,17 +57,28 @@ public abstract class Figure<Color> {
      * 
      * @return the format of the figure.
      */
-    public abstract Format<Color> getFormat();
+    public Format<Color> getFormat() {
+        return format;
+    }
 
     /**
      * Copy a format.
      * 
      * @param format the format to copy.
      */
-    public abstract void setFormat(Format<Color> format, boolean register);
+    public void setFormat(Format<Color> format, boolean register) {
+        this.format = new Format<>(format);
+        if (register) {
+            register();
+        }
+    }
 
     public void setFormat(Format<Color> format) {
         setFormat(format, true);
+    }
+
+    protected Painter<Color> getPainter() {
+        return painter;
     }
 
     /**
@@ -46,14 +86,21 @@ public abstract class Figure<Color> {
      * 
      * @return the visibility status.
      */
-    public abstract boolean isVisible();
+    public boolean isVisible() {
+        return visible;
+    }
 
-    public abstract void setVisibility(boolean visibility);
+    public void setVisibility(boolean visibility) {
+        this.visible = visibility;
+    }
 
     /**
      * Hide the figure.
      */
-    public abstract void errase();
+    public void errase() {
+        setVisibility(false);
+        register();
+    }
 
     /**
      * Draw the figure.
@@ -97,16 +144,41 @@ public abstract class Figure<Color> {
     }
 
     /**
-     * Allows to show newer version of the figure.
-     */
-    public abstract void forward();
-
-    /**
      * Allows to show older version of the figure.
      */
-    public abstract void backward();
+    public void backward() {
+        if (index < 1) {
+            throw new TimeLineException("backwards");
+        }
+        index--;
+        mimic();
+    }
 
-    public class CannonEvent<T extends Figure<Color>> {
+    /**
+     * Allows to show newer version of the figure.
+     */
+    public void forward() {
+        if (index >= versions.size() - 1) {
+            throw new TimeLineException("forward");
+        }
+        index++;
+        mimic();
+    }
+
+    private void register() {
+        CannonEvent<Figure<Color>> event = new CannonEvent<>(this);
+        this.versions = new ArrayList<>(this.versions.subList(0, ++index));
+        this.versions.add(event);
+    }
+
+    /**
+     * Register must be done after a modification, not before.
+     */
+    private void mimic() {
+        versions.get(index).mimic(this);
+    }
+
+    private class CannonEvent<T extends Figure<Color>> {
 
         private final int z;
         private final Format<Color> format;
