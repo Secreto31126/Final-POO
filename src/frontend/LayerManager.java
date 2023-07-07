@@ -1,12 +1,11 @@
 package frontend;
 
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class LayerManager implements Iterable<LayerManager.Layer> {
+public class LayerManager {
     private final Set<Layer> allLayers;
     private final Set<Layer> activeLayers;
 
@@ -67,9 +66,8 @@ public class LayerManager implements Iterable<LayerManager.Layer> {
         }
     }
 
-    @Override
-    public Iterator<Layer> iterator() {
-        return allLayers.iterator();
+    public Set<Layer> getAllLayers() {
+        return allLayers;
     }
 
     public Set<Layer> getActiveLayers() {
