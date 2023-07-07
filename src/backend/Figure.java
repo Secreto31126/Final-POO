@@ -16,7 +16,7 @@ public abstract class Figure<Color> {
     private int z;
     private Format<Color> format;
     private boolean visible = false;
-    private List<CannonEvent<Figure<Color>>> versions;
+    private List<CanonEvent<Figure<Color>>> versions;
     private int index = -1;
 
     private CanvasState.onUpdate<Color> onUpdate = null;
@@ -208,7 +208,7 @@ public abstract class Figure<Color> {
     }
 
     private void register(String description) {
-        CannonEvent<Figure<Color>> event = new CannonEvent<>(this, description);
+        CanonEvent<Figure<Color>> event = new CanonEvent<>(this, description);
         this.versions = new ArrayList<>(this.versions.subList(0, ++index));
         this.versions.add(event);
         if (onUpdate != null) {
@@ -223,14 +223,14 @@ public abstract class Figure<Color> {
         versions.get(index).mimic(this);
     }
 
-    private class CannonEvent<T extends Figure<Color>> {
+    private class CanonEvent<T extends Figure<Color>> {
 
         private final int z;
         private final Format<Color> format;
         private final boolean visible;
         private final String description;
 
-        public CannonEvent(T figure, String description) {
+        public CanonEvent(T figure, String description) {
             this.z = figure.getZ();
             this.format = figure.getFormat();
             this.visible = figure.isVisible();
