@@ -18,6 +18,8 @@ public abstract class Figure<Color> {
     private List<CannonEvent<Figure<Color>>> versions;
     private int index = -1;
 
+    private CanvasState.onUpdate<Color> onUpdate = null;
+
     public Figure(int z, Format<Color> format, Painter<Color> painter) {
         this.z = z;
         setFormat(format, false);
@@ -176,10 +178,24 @@ public abstract class Figure<Color> {
         mimic();
     }
 
+    /**
+     * Set the on update function.
+     * 
+     * @apiNote The only other class who can call this method is CanvasState.
+     * 
+     * @param update the function to call when the figure is updated.
+     */
+    void setOnUpdate(CanvasState.onUpdate<Color> update) {
+        this.onUpdate = update;
+    }
+
     private void register() {
         CannonEvent<Figure<Color>> event = new CannonEvent<>(this);
         this.versions = new ArrayList<>(this.versions.subList(0, ++index));
         this.versions.add(event);
+        if (onUpdate != null) {
+            onUpdate.notify(this);
+        }
     }
 
     /**
