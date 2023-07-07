@@ -89,7 +89,7 @@ public class Rectangle<Color> implements Figure<Color> {
 
     @Override
     public void backward() {
-        if (index == 0) {
+        if (index < 1) {
             throw new TimeLineException("backwards");
         }
         index--;
@@ -98,7 +98,7 @@ public class Rectangle<Color> implements Figure<Color> {
 
     @Override
     public void forward() {
-        if (index + 1 == versions.size()) {
+        if (index >= versions.size() - 1) {
             throw new TimeLineException("forward");
         }
         index++;

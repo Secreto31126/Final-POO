@@ -100,7 +100,7 @@ public class Ellipse<Color> implements Figure<Color> {
 
     @Override
     public void backward() {
-        if (index == 0) {
+        if (index < 1) {
             throw new TimeLineException("backwards");
         }
         index--;
@@ -109,7 +109,7 @@ public class Ellipse<Color> implements Figure<Color> {
 
     @Override
     public void forward() {
-        if (index == versions.size()) {
+        if (index >= versions.size() - 1) {
             throw new TimeLineException("forward");
         }
         index++;
