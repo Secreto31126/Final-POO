@@ -1,6 +1,9 @@
 package backend.model;
 
 public class Square<Color> extends Rectangle<Color> {
+
+    private static int count = 1;
+
     public Square(Point topLeft, Point bottomRight, int z, Format<Color> format, Painter<Color> painter) {
         super(
                 topLeft,
@@ -8,6 +11,11 @@ public class Square<Color> extends Rectangle<Color> {
                 z,
                 format,
                 painter);
+    }
+
+    @Override
+    protected int getCount() {
+        return count++;
     }
 
     @Override
