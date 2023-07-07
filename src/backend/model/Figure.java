@@ -120,7 +120,7 @@ public interface Figure<Color> {
 
         public void mimic(T figure) {
             figure.setFormat(format, false);
-            figure.setZ(z);
+            figure.setZ(z, false);
             figure.setVisibility(visible);
         }
 
