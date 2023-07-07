@@ -166,13 +166,11 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * @return true if there are no more states to undo.
      */
     public void backward() {
-        Figure<Color> figure = versions.get(index);
-
-        if (figure == null) {
-            return;
+        if (index < 1) {
+            throw new TimeLineException("backwards");
         }
 
-        figure.backward();
+        versions.get(index).backward();
         setTimeTravel(index - 1);
     }
 
