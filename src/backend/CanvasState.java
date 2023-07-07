@@ -23,7 +23,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     /**
      * Stores a list of figures changed step by step.
      */
-    private final List<Figure<Color>> versions = new ArrayList<>();
+    private List<Figure<Color>> versions = new ArrayList<>();
     private int index = -1;
 
     /**
@@ -138,7 +138,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * @param figure is the changed or added figure.
      */
     private void register(Figure<Color> figure) {
-        versions.subList(0, index + 1);
+        this.versions = new ArrayList<>(versions.subList(0, ++index));
         versions.add(figure);
     }
 
