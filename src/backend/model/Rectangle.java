@@ -10,36 +10,20 @@ public class Rectangle<Color> implements Figure<Color> {
     private int z;
     private Format<Color> format;
     private Point topLeft, bottomRight;
-    private boolean visible = true;
-    private List<Rectangle<Color>> versions;
+    private boolean visible = false;
+    private List<CannonEvent<Rectangle<Color>, Color>> versions;
     private int index = -1;
 
     public Rectangle(Point topLeft, Point bottomRight, int z, Format<Color> format, Painter<Color> painter) {
         this.topLeft = topLeft;
         this.bottomRight = bottomRight;
         this.z = z;
-        this.format = new Format<>(format);
+        setFormat(format, false);
         this.painter = painter;
         this.versions = new ArrayList<>();
         register();
-    }
-
-    /**
-     * Just a version figure, not paintable, just to have its information.
-     * 
-     * @param topLeft
-     * @param bottomRight
-     * @param z
-     * @param format
-     */
-    private Rectangle(Point topLeft, Point bottomRight, int z, Format<Color> format, boolean visible) {
-        this.topLeft = topLeft;
-        this.bottomRight = bottomRight;
-        this.z = z;
-        this.format = new Format<>(format);
-        this.visible = visible;
-        this.painter = null;
-        this.versions = null;
+        this.visible = true;
+        register();
     }
 
     @Override
@@ -48,14 +32,24 @@ public class Rectangle<Color> implements Figure<Color> {
     }
 
     @Override
+    public void setZ(int z, boolean register) {
+        this.z = z;
+        if (register) {
+            register();
+        }
+    }
+
+    @Override
     public Format<Color> getFormat() {
         return format;
     }
 
     @Override
-    public void setFormat(Format<Color> format) {
+    public void setFormat(Format<Color> format, boolean register) {
         this.format = new Format<>(format);
-        register();
+        if (register) {
+            register();
+        }
     }
 
     @Override
@@ -64,8 +58,13 @@ public class Rectangle<Color> implements Figure<Color> {
     }
 
     @Override
+    public void setVisibility(boolean visibility) {
+        this.visible = visibility;
+    }
+
+    @Override
     public void errase() {
-        visible = false;
+        setVisibility(false);
         register();
     }
 
@@ -80,7 +79,6 @@ public class Rectangle<Color> implements Figure<Color> {
     public void move(Point diffPoint) {
         topLeft = topLeft.add(diffPoint);
         bottomRight = bottomRight.add(diffPoint);
-        register();
     }
 
     @Override
@@ -91,7 +89,7 @@ public class Rectangle<Color> implements Figure<Color> {
 
     @Override
     public void backward() {
-        if(index == 0) {
+        if (index < 1) {
             throw new TimeLineException("backwards");
         }
         index--;
@@ -100,7 +98,7 @@ public class Rectangle<Color> implements Figure<Color> {
 
     @Override
     public void forward() {
-        if(index + 1 == versions.size()) {
+        if (index >= versions.size() - 1) {
             throw new TimeLineException("forward");
         }
         index++;
@@ -120,20 +118,17 @@ public class Rectangle<Color> implements Figure<Color> {
         return bottomRight;
     }
 
-    protected void mimic() {
-        Rectangle<Color> otherRect = this.versions.get(index);
-        this.topLeft = otherRect.getTopLeft();
-        this.bottomRight = otherRect.getBottomRight();
-        this.format = otherRect.getFormat();
-        this.z = otherRect.getZ();
-        this.visible = otherRect.isVisible();
-    }
-
     /**
      * Register must be done after a modification, not before.
      */
     private void register() {
-        this.versions = this.versions.subList(0, ++index);
-        this.versions.add(new Rectangle<>(topLeft, bottomRight, z, format, visible));
+        CannonEvent<Rectangle<Color>, Color> event = new CannonEvent<>(this);
+        this.versions = new ArrayList<>(this.versions.subList(0, index + 1));
+        this.versions.add(event);
+        index++;
+    }
+
+    private void mimic() {
+        versions.get(index).mimic(this);
     }
 }
