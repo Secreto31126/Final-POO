@@ -183,7 +183,7 @@ public class PaneCreator<T extends Pane> {
      * @param max      The maximum value of the slider
      * @param value    The initial value of the slider
      * @param listener The listener to add to the slider
-     * @return
+     * @return Self, for chaining
      */
     public PaneCreator<T> addSlider(double min, double max, double value, ChangeListener<? super Number> listener) {
         return addSlider(min, max, value, listener, noop());
@@ -198,7 +198,8 @@ public class PaneCreator<T extends Pane> {
      * @param max      The maximum value of the slider
      * @param value    The initial value of the slider
      * @param listener The listener to add to the slider
-     * @return
+     * @param tune     The fine tune to apply to the slider
+     * @return Self, for chaining
      */
     public PaneCreator<T> addSlider(double min, double max, double value, ChangeListener<? super Number> listener,
             FineTune<Slider> tune) {
