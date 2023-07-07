@@ -27,6 +27,11 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     private int index = -1;
 
     /**
+     * Stores the VISIBLE layers of the canvas.
+     */
+    private ArrayList<Integer> layers = new ArrayList<>();
+
+    /**
      * Add a figure to the canvas state.
      * 
      * @param figure The figure to add.
@@ -54,17 +59,18 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
-     * Get only the figures with the given z-indexs.
+     * Get only the non-deleted figures with the given z-indexs.
      * 
-     * Since we only need the method contains to filter,
+     * Since we only need the method {@code contains()} to filter,
      * we can use any collection.
      * 
      * @param z The z-indexs to get.
      * @return The figures list.
      */
     public List<Figure<Color>> getFigures(Collection<Integer> z) {
+        layers = new ArrayList<>(z.stream().toList());
         return hash.entrySet().stream()
-                .filter(e -> z.contains(e.getKey())) // Future me: The e.getKey() prevents you from doing z::contains
+                .filter(e -> layers.contains(e.getKey()))
                 .map(e -> e.getValue())
                 .flatMap(List::stream)
                 .filter(Figure::isVisible)
@@ -112,7 +118,8 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
-     * Get all the figures in the canvas state.
+     * Get ALL the figures in the canvas state, including those that are not
+     * visible to the user.
      * 
      * @return The figures stream.
      */
@@ -120,12 +127,18 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
         return hash.values().stream().flatMap(List::stream);
     }
 
+    /**
+     * Get all shown figures that contain the point.
+     * 
+     * @param p
+     * @return a list of visible figures that contains the point.
+     */
     private Stream<Figure<Color>> figureContains(Point p) {
-        return stream().filter(f -> f.isVisible() && f.contains(p));
+        return stream().filter(f -> f.isVisible() && layers.contains(f.getZ()) && f.contains(p));
     }
 
     /**
-     * Get all the figures in the canvas state as a list.
+     * Get all the visible figures in the canvas state as a list.
      * 
      * @return The figures list.
      */
