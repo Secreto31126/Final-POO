@@ -22,7 +22,7 @@ public interface Figure<Color> {
     default void setZ(int z) {
         setZ(z, true);
     }
-    
+
     /**
      * Get the format of the figure.
      * 
@@ -129,7 +129,7 @@ public interface Figure<Color> {
     class TimeLineException extends RuntimeException {
 
         private static final String MESSAGE = "Yo, can't go ";
-        
+
         public TimeLineException(String dir) {
             super(MESSAGE + dir);
         }

@@ -46,7 +46,7 @@ public class Ellipse<Color> implements Figure<Color> {
     @Override
     public void setZ(int z, boolean register) {
         this.z = z;
-        if(register) {
+        if (register) {
             register();
         }
     }
@@ -59,7 +59,7 @@ public class Ellipse<Color> implements Figure<Color> {
     @Override
     public void setFormat(Format<Color> format, boolean register) {
         this.format = new Format<>(format);
-        if(register) {
+        if (register) {
             register();
         }
     }
@@ -100,7 +100,7 @@ public class Ellipse<Color> implements Figure<Color> {
 
     @Override
     public void backward() {
-        if(index == 0) {
+        if (index == 0) {
             throw new TimeLineException("backwards");
         }
         index--;
@@ -109,7 +109,7 @@ public class Ellipse<Color> implements Figure<Color> {
 
     @Override
     public void forward() {
-        if(index == versions.size()) {
+        if (index == versions.size()) {
             throw new TimeLineException("forward");
         }
         index++;
