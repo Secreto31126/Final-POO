@@ -17,6 +17,12 @@ public interface Figure<Color> {
      */
     int getZ();
 
+    void setZ(int z, boolean register);
+
+    default void setZ(int z) {
+        setZ(z, true);
+    }
+
     /**
      * Get the format of the figure.
      * 
@@ -29,7 +35,11 @@ public interface Figure<Color> {
      * 
      * @param format the format to copy.
      */
-    void setFormat(Format<Color> format);
+    void setFormat(Format<Color> format, boolean register);
+
+    default void setFormat(Format<Color> format) {
+        setFormat(format, true);
+    }
 
     /**
      * Whether the figure should be shown.
@@ -37,6 +47,8 @@ public interface Figure<Color> {
      * @return the visibility status.
      */
     boolean isVisible();
+
+    void setVisibility(boolean visibility);
 
     /**
      * Hide the figure.
@@ -94,10 +106,30 @@ public interface Figure<Color> {
      */
     void backward();
 
+    class CannonEvent<T extends Figure<Color>, Color> {
+
+        private final int z;
+        private final Format<Color> format;
+        private final boolean visible;
+
+        public CannonEvent(T figure) {
+            this.z = figure.getZ();
+            this.format = figure.getFormat();
+            this.visible = figure.isVisible();
+        }
+
+        public void mimic(T figure) {
+            figure.setFormat(format, false);
+            figure.setZ(z);
+            figure.setVisibility(visible);
+        }
+
+    }
+
     class TimeLineException extends RuntimeException {
 
         private static final String MESSAGE = "Yo, can't go ";
-        
+
         public TimeLineException(String dir) {
             super(MESSAGE + dir);
         }
