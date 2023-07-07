@@ -1,5 +1,7 @@
 package backend.model;
 
+import backend.Figure;
+
 public class Rectangle<Color> extends Figure<Color> {
 
     private Point topLeft, bottomRight;
