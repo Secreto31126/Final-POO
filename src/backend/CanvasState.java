@@ -24,6 +24,12 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * Stores a list of figures changed step by step.
      */
     private List<Figure<Color>> versions = new ArrayList<>();
+
+    /**
+     * Stores the current index of the versions list.
+     * 
+     * @apiNote Indexs starts at -1
+     */
     private int index = -1;
 
     /**
