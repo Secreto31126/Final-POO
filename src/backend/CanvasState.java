@@ -74,7 +74,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
 
         public String getOrDefault() {
             return figure() != null ? figureString() : "";
-        } 
+        }
 
         protected abstract String figureString();
 
