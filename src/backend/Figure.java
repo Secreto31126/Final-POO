@@ -186,8 +186,12 @@ public abstract class Figure<Color> {
         mimic();
     }
 
-    public String getCanonEventDescription(CannonEvent<Figure<Color>> cE) {
-        return new StringBuilder(cE.toString()).append(this).toString();
+    public String currentCanonEventDescription() {
+        return new StringBuilder(versions.get(index).toString()).append(this).toString();
+    }
+
+    public String nextCanonEvent() {
+        return new StringBuilder(versions.get(index + 1).toString()).append(this).toString();
     }
 
     public abstract String withCoordinates();

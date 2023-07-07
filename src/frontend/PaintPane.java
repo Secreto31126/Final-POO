@@ -284,7 +284,7 @@ public class PaintPane extends BorderPane {
 				}
 
 				StringBuilder label = new StringBuilder("Se seleccionó: ");
-				label.append(selectedFigure.toString());
+				label.append(selectedFigure.withCoordinates());
 				str = label.toString();
 			}
 
@@ -298,7 +298,7 @@ public class PaintPane extends BorderPane {
 	private void mouseMove(Point eventPoint) {
 		StringBuilder label = new StringBuilder();
 		for (Figure<?> figure : canvasState.getAll(eventPoint)) {
-			label.append(figure.toString()).append(" | ");
+			label.append(figure.withCoordinates()).append(" | ");
 		}
 
 		setStatus(label.isEmpty() ? eventPoint.toString() : label.toString());
