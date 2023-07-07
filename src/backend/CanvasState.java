@@ -109,26 +109,30 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
         return figureContains(p).reduce((f, s) -> s).orElse(null);
     }
 
+    private int setTimeTravel(int year) {
+        if (year < 0) {
+            throw new TimeLineException("backwards");
+        }
+
+        if (year >= versions.size()) {
+            throw new TimeLineException("forward");
+        }
+
+        return index = year;
+    }
+
     /**
      * Allows undoing if there are previous states.
      */
     public void backward() {
-        if (index <= 0) {
-            throw new TimeLineException("backwards");
-        }
-
-        versions.get(index--).backward();
+        versions.get(setTimeTravel(index - 1)).backward();
     }
 
     /**
      * Allows to redo things in canvas if there are "future" changes.
      */
     public void forward() {
-        if (index >= versions.size()) {
-            throw new TimeLineException("forward");
-        }
-
-        versions.get(index++).forward();
+        versions.get(setTimeTravel(index + 1)).forward();
     }
 
     /**
