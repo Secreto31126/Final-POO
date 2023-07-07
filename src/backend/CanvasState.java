@@ -37,6 +37,11 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      */
     private ArrayList<Integer> layers = new ArrayList<>();
 
+    @FunctionalInterface
+    interface onUpdate<Color> {
+        void notify(Figure<Color> figure);
+    }
+
     /**
      * Add a figure to the canvas state.
      * 
@@ -44,7 +49,9 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      */
     public void addFigure(Figure<Color> figure) {
         hash.putIfAbsent(figure.getZ(), new ArrayList<>());
+        figure.setOnUpdate(this::register);
         hash.get(figure.getZ()).add(figure);
+        // The initial register must be done manually
         register(figure);
     }
 
@@ -56,7 +63,6 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      */
     public void deleteFigure(Figure<Color> figure) {
         figure.errase();
-        register(figure);
     }
 
     @Override
@@ -153,13 +159,15 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
-     * Allows to update the list of versions.
+     * Records figures changes.
      * 
-     * @param figure is the changed or added figure.
+     * @apiNote Intended to be called as a callback from the figures,
+     *          through the {@code onUpdate} interface.
+     * 
+     * @param figure the changed or added figure.
      */
     private void register(Figure<Color> figure) {
         this.versions = new ArrayList<>(versions.subList(0, ++index));
         versions.add(figure);
     }
-
 }
