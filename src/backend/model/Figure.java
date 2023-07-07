@@ -143,14 +143,23 @@ public abstract class Figure<Color> {
         return contains(point.x(), point.y());
     }
 
+    private void setTimeTravel(int year) {
+        if (year < 0) {
+            throw new TimeLineException("backwards");
+        }
+
+        if (year >= versions.size()) {
+            throw new TimeLineException("forward");
+        }
+
+        index = year;
+    }
+
     /**
      * Allows to show older version of the figure.
      */
     public void backward() {
-        if (index < 1) {
-            throw new TimeLineException("backwards");
-        }
-        index--;
+        setTimeTravel(index - 1);
         mimic();
     }
 
@@ -158,10 +167,7 @@ public abstract class Figure<Color> {
      * Allows to show newer version of the figure.
      */
     public void forward() {
-        if (index >= versions.size() - 1) {
-            throw new TimeLineException("forward");
-        }
-        index++;
+        setTimeTravel(index + 1);
         mimic();
     }
 
