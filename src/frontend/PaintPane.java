@@ -76,7 +76,7 @@ public class PaintPane extends BorderPane {
 		setLeft(leftMenu());
 		setRight(canvas());
 		setBottom(bottomMenu());
-		setTop(null);
+		setTop(topMenu());
 	}
 
 	// #region Canvas
@@ -192,6 +192,32 @@ public class PaintPane extends BorderPane {
 					indexer.toggleLayer(v);
 					redrawCanvas();
 				})
+				.finish();
+
+		menu.setAlignment(Pos.CENTER);
+		menu.setPrefHeight(30);
+
+		return menu;
+	}
+
+	// #endregion
+
+	// #region Top Menu
+
+	private HBox topMenu() {
+		HBox menu = new PaneCreator<>(HBox::new, 10, 5, "-fx-background-color: #999", node -> {
+			node.setCursor(Cursor.HAND);
+		})
+				.useLabel("Idk how we will update this")
+				.addButton("Deshacer", (node, event) -> {
+					// canvasState.undo();
+					redrawCanvas();
+				})
+				.addButton("Rehacer", (node, event) -> {
+					// canvasState.undo();
+					redrawCanvas();
+				})
+				.withLabel("Neither this one")
 				.finish();
 
 		menu.setAlignment(Pos.CENTER);
