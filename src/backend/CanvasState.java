@@ -1,7 +1,7 @@
 package backend;
 
 import backend.model.Figure;
-import backend.model.Figure.TimeLineException;
+import backend.model.TimeLineException;
 import backend.model.Point;
 
 import java.util.ArrayList;
@@ -113,9 +113,10 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * Allows undoing if there are previous states.
      */
     public void backward() {
-        if (index == 0) {
+        if (index <= 0) {
             throw new TimeLineException("backwards");
         }
+
         versions.get(index--).backward();
     }
 
@@ -123,9 +124,10 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * Allows to redo things in canvas if there are "future" changes.
      */
     public void forward() {
-        if (index == versions.size()) {
+        if (index >= versions.size()) {
             throw new TimeLineException("forward");
         }
+
         versions.get(index++).forward();
     }
 
