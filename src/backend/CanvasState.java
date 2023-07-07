@@ -135,9 +135,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      * @param figure The figure to add.
      */
     public void addFigure(Figure<Color> figure) {
-        hash.putIfAbsent(figure.getZ(), new ArrayList<>());
-        figure.setOnUpdate(this::register);
-        hash.get(figure.getZ()).add(figure);
+        pushFigure(figure);
         // The initial register must be done manually
         register(figure);
     }
@@ -272,6 +270,17 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
      */
     private List<Figure<Color>> getFigures() {
         return stream().filter(Figure::isVisible).toList();
+    }
+
+    /**
+     * Add a figure to the canvas state.
+     * 
+     * @param figure The figure to add.
+     */
+    private void pushFigure(Figure<Color> figure) {
+        hash.putIfAbsent(figure.getZ(), new ArrayList<>());
+        figure.setOnUpdate(this::register);
+        hash.get(figure.getZ()).add(figure);
     }
 
     /**
