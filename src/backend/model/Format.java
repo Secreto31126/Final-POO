@@ -1,5 +1,7 @@
 package backend.model;
 
+import backend.Figure;
+
 /**
  * Class Format represents the style of the figures
  * 
@@ -124,4 +126,49 @@ public class Format<Color> {
     }
 
     // #endregion
+
+    // #region Changes
+
+    private static <Color> void FILL_COLOR(Figure<Color> fig, Format<Color> form) {
+        fig.getFormat().setFillColor(form.getFillColor());
+    };
+
+    private static <Color> void STROKE_COLOR(Figure<Color> fig, Format<Color> form) {
+        fig.getFormat().setStrokeColor(form.getStrokeColor());
+    };
+
+    private static <Color> void STROKE_SIZE(Figure<Color> fig, Format<Color> form) {
+        fig.getFormat().setStrokeSize(form.getStrokeSize());
+    }
+
+    public enum Change {
+        FILL_COLOR("Fill color change ", Format::FILL_COLOR),
+        STROKE_COLOR("Stroke color change ", Format::STROKE_COLOR),
+        STROKE_SIZE("Stroke width change ", Format::STROKE_SIZE);
+
+        private final String description;
+        private final Formatter formatter;
+
+        private Change(String description, Formatter formatter) {
+            this.description = description;
+            this.formatter = formatter;
+        }
+
+        public <Color> void format(Figure<Color> figure, Format<Color> format) {
+            formatter.format(figure, format);
+        }
+
+        @Override
+        public String toString() {
+            return description;
+        }
+
+        @FunctionalInterface
+        public interface Formatter {
+            public <Color> void format(Figure<Color> figure, Format<Color> format);
+        }
+    }
+
+    // #endregion
+
 }

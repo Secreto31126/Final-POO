@@ -97,7 +97,7 @@ public abstract class Figure<Color> {
         setFormat(format, true);
     }
 
-    public void changeFormat(Format<Color> format, FormatChanges change) {
+    public void changeFormat(Format<Color> format, Format.Change change) {
         change.getFormatter(this, format);
         register(change.toString());
     }
