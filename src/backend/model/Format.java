@@ -143,9 +143,9 @@ public class Format<Color> {
     }
 
     public enum Change {
-        FILL_COLOR("Cambio de color de relleno ", Format::FILL_COLOR),
-        STROKE_COLOR("Cambio de color de borde ", Format::STROKE_COLOR),
-        STROKE_SIZE("Cambio de tamaño de borde ", Format::STROKE_SIZE);
+        FILL_COLOR("Cambio color de relleno ", Format::FILL_COLOR),
+        STROKE_COLOR("Cambio color de borde ", Format::STROKE_COLOR),
+        STROKE_SIZE("Cambio ancho de borde ", Format::STROKE_SIZE);
 
         private final String description;
         private final Formatter formatter;
