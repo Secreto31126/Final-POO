@@ -47,11 +47,11 @@ public abstract class Figure<Color> {
      * 
      * @return the layer of the figure.
      */
-    public int getZ() {
+    int getZ() {
         return z;
     }
 
-    public void setZ(int z, boolean register) {
+    void setZ(int z, boolean register) {
         int oldZ = this.z;
 
         if (oldZ == z) {
@@ -87,7 +87,7 @@ public abstract class Figure<Color> {
      * 
      * @param format the format to copy.
      */
-    public void setFormat(Format<Color> format, boolean register) {
+    void setFormat(Format<Color> format, boolean register) {
         this.format = new Format<>(format);
         if (register) {
             register("Cambio del formato de ");
@@ -107,11 +107,11 @@ public abstract class Figure<Color> {
      * 
      * @return the visibility status.
      */
-    public boolean isVisible() {
+    boolean isVisible() {
         return visible;
     }
 
-    public void setVisibility(boolean visibility) {
+    void setVisibility(boolean visibility) {
         this.visible = visibility;
     }
 
@@ -151,7 +151,7 @@ public abstract class Figure<Color> {
      * 
      * @param diffPoint a point containing the difference to move.
      */
-    public abstract void move(Point diffPoint);
+    protected abstract void move(Point diffPoint);
 
     /**
      * Check if the figure contains the coordinates (x, y).
@@ -159,14 +159,14 @@ public abstract class Figure<Color> {
      * @param x the x coordinate of the point to check.
      * @param y the y coordinate of the point to check.
      */
-    public abstract boolean contains(double x, double y);
+    protected abstract boolean contains(double x, double y);
 
     /**
      * Check if the figure contains the point.
      * 
      * @param point the point to check.
      */
-    public boolean contains(Point point) {
+    protected boolean contains(Point point) {
         return contains(point.x(), point.y());
     }
 
@@ -198,11 +198,11 @@ public abstract class Figure<Color> {
         mimic();
     }
 
-    public String currentCanonEventDescription() {
+    String currentCanonEventDescription() {
         return new StringBuilder(versions.get(index).toString()).append(this).toString();
     }
 
-    public String nextCanonEvent() {
+    String nextCanonEventDescription() {
         return new StringBuilder(versions.get(index + 1).toString()).append(this).toString();
     }
 
@@ -253,14 +253,14 @@ public abstract class Figure<Color> {
         private final boolean visible;
         private final String description;
 
-        public CanonEvent(T figure, String description) {
+        CanonEvent(T figure, String description) {
             this.z = figure.getZ();
             this.format = figure.getFormat();
             this.visible = figure.isVisible();
             this.description = description;
         }
 
-        public void mimic(T figure) {
+        void mimic(T figure) {
             figure.setFormat(format, false);
             figure.setZ(z, false);
             figure.setVisibility(visible);
