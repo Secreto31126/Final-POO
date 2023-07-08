@@ -190,7 +190,7 @@ public class PaintPane extends BorderPane {
 				})
 				.useLabel("Capa")
 				.addChoiceBox(indexer.getAllLayers().stream().toList(), (node, event) -> {
-					indexer.setIndex(node.getValue());
+					indexer.setLayer(node.getValue());
 					ifSelectedSetIndex(indexer.getLayer());
 					redrawCanvas();
 				})

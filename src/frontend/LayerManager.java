@@ -25,7 +25,7 @@ public class LayerManager {
         return layer;
     }
 
-    public void setIndex(Layer l) {
+    public void setLayer(Layer l) {
         throwIfIllegalLayer(l);
         this.layer = l;
     }
