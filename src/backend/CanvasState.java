@@ -127,7 +127,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
         /**
          * Notify the timeline update.
          * 
-         * @param left  The pair (figure; number) of steps available to undo.
+         * @param left  The pair (figure; number of steps available to undo).
          * @param right The number of steps available to redo.
          */
         void notify(Pair<Color> left, Pair<Color> right);
