@@ -1,7 +1,5 @@
 package backend.model;
 
-import backend.Figure;
-
 /**
  * Class Format represents the style of the figures
  * 
