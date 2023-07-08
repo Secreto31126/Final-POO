@@ -1,6 +1,5 @@
 package backend;
 
-import backend.model.TimeLineException;
 import backend.model.Point;
 
 import java.util.ArrayList;
@@ -67,7 +66,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
         private final Figure<Color> figure;
         private final int remaining;
 
-        public Pair(Figure<Color> figure, int remaining) {
+        Pair(Figure<Color> figure, int remaining) {
             this.figure = figure;
             this.remaining = remaining;
         }
@@ -80,20 +79,20 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
             return remaining;
         }
 
-        public String getOrDefault() {
+        String getOrDefault() {
             return figure() != null ? figureString() : "";
         }
 
-        protected abstract String figureString();
+        abstract String figureString();
 
         public static class Right<Color> extends Pair<Color> {
-            public Right(Figure<Color> figure, int remaining) {
+            Right(Figure<Color> figure, int remaining) {
                 super(figure, remaining);
             }
 
             @Override
-            protected String figureString() {
-                return figure().nextCanonEvent();
+            String figureString() {
+                return figure().nextCanonEventDescription();
             }
 
             @Override
@@ -103,12 +102,12 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
         }
 
         public static class Left<Color> extends Pair<Color> {
-            public Left(Figure<Color> figure, int remaining) {
+            Left(Figure<Color> figure, int remaining) {
                 super(figure, remaining);
             }
 
             @Override
-            protected String figureString() {
+            String figureString() {
                 return figure().currentCanonEventDescription();
             }
 
@@ -127,7 +126,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
         /**
          * Notify the timeline update.
          * 
-         * @param left  The pair (figure; number) of steps available to undo.
+         * @param left  The pair (figure; number of steps available to undo).
          * @param right The number of steps available to redo.
          */
         void notify(Pair<Color> left, Pair<Color> right);
@@ -149,8 +148,9 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
-     * Remove a figure from the canvas, the figure remains but it isn't visible any
-     * more.
+     * Remove a figure from the canvas.
+     * 
+     * @apiNote The figure remains but it isn't visible any more.
      * 
      * @param figure The figure to remove.
      */
