@@ -144,6 +144,6 @@ a la modularización hecha con el diseño de objetos.
 Dado que el grupo fue integrado por 2 participantes en vez de 3,
 algunas tareas demoraron más de lo esperado. Sin embargo, la
 comunicación entre los integrantes fue mucho más fluida, haciendo que
-la resolución de problemas fuesen más fáciles de coinsidir, que por la
+la resolución de problemas fuesen más fáciles de coincidir, que por la
 experiencia de haber hecho PI con 4 personas resultó ser un excelente
 punto a favor.
