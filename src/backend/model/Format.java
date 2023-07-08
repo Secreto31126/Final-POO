@@ -134,18 +134,18 @@ public class Format<Color> {
         dest.setFillColor(origin.getFillColor());
     };
 
-    private static <Color> void STROKE_COLOR(Format<Color> fig, Format<Color> form) {
-        fig.setStrokeColor(form.getStrokeColor());
+    private static <Color> void STROKE_COLOR(Format<Color> dest, Format<Color> origin) {
+        dest.setStrokeColor(origin.getStrokeColor());
     };
 
-    private static <Color> void STROKE_SIZE(Format<Color> fig, Format<Color> form) {
-        fig.setStrokeSize(form.getStrokeSize());
+    private static <Color> void STROKE_SIZE(Format<Color> dest, Format<Color> origin) {
+        dest.setStrokeSize(origin.getStrokeSize());
     }
 
     public enum Change {
-        FILL_COLOR("Fill color change ", Format::FILL_COLOR),
-        STROKE_COLOR("Stroke color change ", Format::STROKE_COLOR),
-        STROKE_SIZE("Stroke width change ", Format::STROKE_SIZE);
+        FILL_COLOR("Cambio de color de relleno ", Format::FILL_COLOR),
+        STROKE_COLOR("Cambio de color de borde ", Format::STROKE_COLOR),
+        STROKE_SIZE("Cambio de tamaño de borde ", Format::STROKE_SIZE);
 
         private final String description;
         private final Formatter formatter;
