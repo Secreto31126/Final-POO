@@ -270,7 +270,7 @@ public class PaintPane extends BorderPane {
 			return;
 		}
 
-		if (endPoint.x() < startPoint.x() || endPoint.y() < startPoint.y()) {
+		if (endPoint.x() <= startPoint.x() || endPoint.y() <= startPoint.y()) {
 			return;
 		}
 
