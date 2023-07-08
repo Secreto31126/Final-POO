@@ -185,6 +185,8 @@ public class PaintPane extends BorderPane {
 				.useLabel("Capa")
 				.addChoiceBox(indexer.getAllLayers().stream().toList(), (node, event) -> {
 					indexer.setIndex(node.getValue());
+					ifSelectedSetIndex(indexer.getLayer());
+					redrawCanvas();
 				})
 				.finish();
 
@@ -203,6 +205,7 @@ public class PaintPane extends BorderPane {
 		})
 				.addCheckBoxes(indexer.getAllLayers().stream().toList(), true, (b, v, e) -> {
 					indexer.toggleLayer(v);
+					resetSelection();
 					redrawCanvas();
 				})
 				.finish();
@@ -347,6 +350,12 @@ public class PaintPane extends BorderPane {
 	private void ifSelectedSetFormat(Format<Color> format) {
 		if (selectedFigure != null) {
 			selectedFigure.setFormat(format);
+		}
+	}
+
+	private void ifSelectedSetIndex(LayerManager.Layer z) {
+		if (selectedFigure != null) {
+			selectedFigure.setZ(z.i());
 		}
 	}
 
