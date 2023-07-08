@@ -269,8 +269,8 @@ public class PaintPane extends BorderPane {
 		if (startPoint == null) {
 			return;
 		}
-
-		if (endPoint.x() <= startPoint.x() || endPoint.y() <= startPoint.y()) {
+		// The last condition prevents drawing an "empty" figure.
+		if (endPoint.x() < startPoint.x() || endPoint.y() < startPoint.y() || startPoint.equals(endPoint)) {
 			return;
 		}
 
