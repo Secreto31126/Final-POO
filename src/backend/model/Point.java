@@ -72,6 +72,7 @@ public record Point(double x, double y) {
      * @param other The other point.
      * @return The coordinal distances between the two points.
      */
+    @Deprecated
     public Point diffAbs(Point other) {
         Point diffPoint = diff(other);
         return new Point(Math.abs(diffPoint.x()), Math.abs(diffPoint.y()));
