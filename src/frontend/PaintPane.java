@@ -185,6 +185,10 @@ public class PaintPane extends BorderPane {
 				.useLabel("Capa")
 				.addChoiceBox(indexer.getAllLayers().stream().toList(), (node, event) -> {
 					indexer.setIndex(node.getValue());
+					if (selectedFigure != null) {
+						selectedFigure.setZ(indexer.getLayer().i());
+						redrawCanvas();
+					}
 				})
 				.finish();
 
