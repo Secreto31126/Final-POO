@@ -52,7 +52,7 @@ public class Format<Color> {
 
     // #region Fill
 
-    public void setFill(Color color) {
+    void setFill(Color color) {
         setFillColor(color);
     }
 
@@ -70,7 +70,7 @@ public class Format<Color> {
      * 
      * @param color The fill color of the figure
      */
-    public void setFillColor(Color color) {
+    void setFillColor(Color color) {
         this.fillColor = color;
     }
 
@@ -84,7 +84,7 @@ public class Format<Color> {
      * @param color The border color of the figure
      * @param size  The border size of the figure
      */
-    public void setStroke(Color color, double size) {
+    void setStroke(Color color, double size) {
         setStrokeColor(color);
         setStrokeSize(size);
     }
@@ -103,7 +103,7 @@ public class Format<Color> {
      * 
      * @param stroke The border color of the figure
      */
-    public void setStrokeColor(Color stroke) {
+    void setStrokeColor(Color stroke) {
         this.strokeColor = stroke;
     }
 
@@ -121,7 +121,7 @@ public class Format<Color> {
      * 
      * @param strokeSize The border size of the figure
      */
-    public void setStrokeSize(double strokeSize) {
+    void setStrokeSize(double strokeSize) {
         this.strokeSize = strokeSize;
     }
 
