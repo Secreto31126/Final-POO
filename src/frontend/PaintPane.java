@@ -321,10 +321,7 @@ public class PaintPane extends BorderPane {
 
 	private void redrawCanvas() {
 		gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
-		for (Figure<Color> figure : canvasState.getFigures(indexer.getActiveIndexes())) {
-			figure.draw(figure == selectedFigure);
-		}
+		canvasState.getFigures(indexer.getActiveIndexes()).forEach(f -> f.draw(f.equals(selectedFigure)));
 	}
 
 	private Point eventToPoint(MouseEvent event) {
