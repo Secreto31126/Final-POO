@@ -15,6 +15,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 
 public class PaintPane extends BorderPane {
 	// #region Inner variables
@@ -184,7 +185,7 @@ public class PaintPane extends BorderPane {
 				})
 				.useLabel("Capa")
 				.addChoiceBox(indexer.getAllLayers().stream().toList(), (node, event) -> {
-					indexer.setIndex(node.getValue());
+					indexer.setLayer(node.getValue());
 					ifSelectedSetIndex(indexer.getLayer());
 					redrawCanvas();
 				})
@@ -221,16 +222,22 @@ public class PaintPane extends BorderPane {
 	// #region Top Menu
 
 	private HBox topMenu() {
+		final int BUTTON_MIN_WIDTH = 75;
+		final String FONT_STYLE = "Monospaced";
+		final int FONT_SIZE = 15;
+
 		HBox menu = new PaneCreator<>(HBox::new, 10, 5, "-fx-background-color: #999", node -> {
 			node.setCursor(Cursor.HAND);
 		})
 				.useLabel("(0)", l -> {
 					undoLabelConsumer = l::setText;
+					l.setFont(Font.font(FONT_STYLE, FONT_SIZE));
 				})
 				.addButton("Deshacer", (node, event) -> {
 					canvasState.backward();
 					redrawCanvas();
 				}, b -> {
+					b.setMinWidth(BUTTON_MIN_WIDTH);
 					undoConsumer = b::setDisable;
 					undoConsumer.accept(true);
 				})
@@ -238,11 +245,13 @@ public class PaintPane extends BorderPane {
 					canvasState.forward();
 					redrawCanvas();
 				}, b -> {
+					b.setMinWidth(BUTTON_MIN_WIDTH);
 					redoConsumer = b::setDisable;
 					redoConsumer.accept(true);
 				})
 				.withLabel("(0)", l -> {
 					redoLabelConsumer = l::setText;
+					l.setFont(Font.font(FONT_STYLE, FONT_SIZE));
 				})
 				.finish();
 
@@ -321,10 +330,7 @@ public class PaintPane extends BorderPane {
 
 	private void redrawCanvas() {
 		gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
-		for (Figure<Color> figure : canvasState.getFigures(indexer.getActiveIndexes())) {
-			figure.draw(figure == selectedFigure);
-		}
+		canvasState.getFigures(indexer.getActiveIndexes()).forEach(f -> f.draw(f.equals(selectedFigure)));
 	}
 
 	private Point eventToPoint(MouseEvent event) {
