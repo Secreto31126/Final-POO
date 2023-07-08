@@ -124,4 +124,52 @@ public class Format<Color> {
     }
 
     // #endregion
+
+    // #region Changes
+
+    // Since this methods are static, it's ok to not use the same Color as the
+    // original Format, as long as both Format and Figure have the same Color type,
+    // it will work.
+    private static <Color> void FILL_COLOR(Format<Color> dest, Format<Color> origin) {
+        dest.setFillColor(origin.getFillColor());
+    };
+
+    private static <Color> void STROKE_COLOR(Format<Color> dest, Format<Color> origin) {
+        dest.setStrokeColor(origin.getStrokeColor());
+    };
+
+    private static <Color> void STROKE_SIZE(Format<Color> dest, Format<Color> origin) {
+        dest.setStrokeSize(origin.getStrokeSize());
+    }
+
+    public enum Change {
+        FILL_COLOR("Cambio de color de relleno ", Format::FILL_COLOR),
+        STROKE_COLOR("Cambio de color de borde ", Format::STROKE_COLOR),
+        STROKE_SIZE("Cambio de tamaño de borde ", Format::STROKE_SIZE);
+
+        private final String description;
+        private final Formatter formatter;
+
+        private Change(String description, Formatter formatter) {
+            this.description = description;
+            this.formatter = formatter;
+        }
+
+        public <Color> void format(Format<Color> dest, Format<Color> origin) {
+            formatter.format(dest, origin);
+        }
+
+        @Override
+        public String toString() {
+            return description;
+        }
+
+        @FunctionalInterface
+        public interface Formatter {
+            public <Color> void format(Format<Color> figure, Format<Color> format);
+        }
+    }
+
+    // #endregion
+
 }

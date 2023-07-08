@@ -73,28 +73,42 @@ public abstract class Figure<Color> {
     }
 
     /**
-     * Get the format of the figure.
+     * Get a COPY Format of the figure.
      * 
-     * @return the format of the figure.
+     * @apiNote Although the format has public setters, this won't affect the figure
+     *          itself because it's a copy.
+     * 
+     * @return the copy of the figure's format.
      */
     public Format<Color> getFormat() {
-        return format;
+        return new Format<>(format);
     }
 
     /**
-     * Copy a format.
+     * Fully replicate a format.
      * 
-     * @param format the format to copy.
+     * @param format   the format to copy.
+     * @param register whether to register the change.
      */
     void setFormat(Format<Color> format, boolean register) {
         this.format = new Format<>(format);
         if (register) {
-            register("Cambio del formato de ");
+            register("Copia de formato a ");
         }
     }
 
+    /**
+     * Fully replicate a format.
+     * 
+     * @param format the format to copy.
+     */
     public void setFormat(Format<Color> format) {
         setFormat(format, true);
+    }
+
+    public void changeFormat(Format<Color> format, Format.Change change) {
+        change.format(this.format, format);
+        register(change.toString());
     }
 
     protected Painter<Color> getPainter() {

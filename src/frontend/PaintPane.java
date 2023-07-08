@@ -154,7 +154,7 @@ public class PaintPane extends BorderPane {
 				})
 				.addButton("Copiar", (node, event) -> {
 					if (selectedFigure != null) {
-						this.format = new Format<>(selectedFigure.getFormat());
+						this.format = selectedFigure.getFormat();
 						copyMode = true;
 					}
 				}, b -> {
@@ -168,25 +168,19 @@ public class PaintPane extends BorderPane {
 				}, s -> {
 					s.setOnMouseReleased(e -> {
 						this.format.setStrokeSize(s.getValue());
-						if (selectedFigure != null) {
-							selectedFigure.getFormat().setStrokeSize(format.getStrokeSize());
-						}
+						ifSelectedChangeFormat(format, Format.Change.STROKE_SIZE);
 						redrawCanvas();
 					});
 				})
 				.addColorPicker(this.format.getStrokeColor(), (node, event) -> {
 					this.format.setStrokeColor(node.getValue());
-					if (selectedFigure != null) {
-						selectedFigure.getFormat().setStrokeColor(format.getStrokeColor());
-					}
+					ifSelectedChangeFormat(format, Format.Change.STROKE_COLOR);
 					redrawCanvas();
 				})
 				.useLabel("Relleno")
 				.addColorPicker(this.format.getFillColor(), (node, event) -> {
 					this.format.setFillColor(node.getValue());
-					if (selectedFigure != null) {
-						selectedFigure.getFormat().setFillColor(format.getFillColor());
-					}
+					ifSelectedChangeFormat(format, Format.Change.FILL_COLOR);
 					redrawCanvas();
 				})
 				.useLabel("Capa")
@@ -357,6 +351,12 @@ public class PaintPane extends BorderPane {
 
 	private void setStatus(String status) {
 		statusConsumer.accept(status);
+	}
+
+	private void ifSelectedChangeFormat(Format<Color> format, Format.Change change) {
+		if (selectedFigure != null) {
+			selectedFigure.changeFormat(format, change);
+		}
 	}
 
 	private void ifSelectedSetIndex(LayerManager.Layer z) {
