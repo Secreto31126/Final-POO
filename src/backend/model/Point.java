@@ -8,6 +8,24 @@ package backend.model;
  */
 public record Point(double x, double y) {
     /**
+     * Calculates the absolute value of a point.
+     * 
+     * @return The absolute value of the point.
+     */
+    public Point abs() {
+        return new Point(Math.abs(x()), Math.abs(y()));
+    }
+
+    /**
+     * Negates a point
+     * 
+     * @return The negated point.
+     */
+    public Point neg() {
+        return new Point(-x(), -y());
+    }
+
+    /**
      * Adds two points together.
      * 
      * @param other The other point.
@@ -25,24 +43,6 @@ public record Point(double x, double y) {
      */
     public Point add(double n) {
         return add(new Point(n, n));
-    }
-
-    /**
-     * Calculates the absolute value of a point.
-     * 
-     * @return The absolute value of the point.
-     */
-    public Point abs() {
-        return new Point(Math.abs(x()), Math.abs(y()));
-    }
-
-    /**
-     * Negates a point
-     * 
-     * @return The negated point.
-     */
-    public Point neg() {
-        return new Point(-x(), -y());
     }
 
     /**
