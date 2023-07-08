@@ -52,7 +52,7 @@ public class Format<Color> {
 
     // #region Fill
 
-    void setFill(Color color) {
+    public void setFill(Color color) {
         setFillColor(color);
     }
 
@@ -70,7 +70,7 @@ public class Format<Color> {
      * 
      * @param color The fill color of the figure
      */
-    void setFillColor(Color color) {
+    public void setFillColor(Color color) {
         this.fillColor = color;
     }
 
@@ -84,7 +84,7 @@ public class Format<Color> {
      * @param color The border color of the figure
      * @param size  The border size of the figure
      */
-    void setStroke(Color color, double size) {
+    public void setStroke(Color color, double size) {
         setStrokeColor(color);
         setStrokeSize(size);
     }
@@ -103,7 +103,7 @@ public class Format<Color> {
      * 
      * @param stroke The border color of the figure
      */
-    void setStrokeColor(Color stroke) {
+    public void setStrokeColor(Color stroke) {
         this.strokeColor = stroke;
     }
 
@@ -121,7 +121,7 @@ public class Format<Color> {
      * 
      * @param strokeSize The border size of the figure
      */
-    void setStrokeSize(double strokeSize) {
+    public void setStrokeSize(double strokeSize) {
         this.strokeSize = strokeSize;
     }
 
@@ -132,16 +132,16 @@ public class Format<Color> {
     // Since this methods are static, it's ok to not use the same Color as the
     // original Format, as long as both Format and Figure have the same Color type,
     // it will work.
-    private static <Color> void FILL_COLOR(Figure<Color> fig, Format<Color> form) {
-        fig.getFormat().setFillColor(form.getFillColor());
+    private static <Color> void FILL_COLOR(Format<Color> dest, Format<Color> origin) {
+        dest.setFillColor(origin.getFillColor());
     };
 
-    private static <Color> void STROKE_COLOR(Figure<Color> fig, Format<Color> form) {
-        fig.getFormat().setStrokeColor(form.getStrokeColor());
+    private static <Color> void STROKE_COLOR(Format<Color> fig, Format<Color> form) {
+        fig.setStrokeColor(form.getStrokeColor());
     };
 
-    private static <Color> void STROKE_SIZE(Figure<Color> fig, Format<Color> form) {
-        fig.getFormat().setStrokeSize(form.getStrokeSize());
+    private static <Color> void STROKE_SIZE(Format<Color> fig, Format<Color> form) {
+        fig.setStrokeSize(form.getStrokeSize());
     }
 
     public enum Change {
@@ -157,8 +157,8 @@ public class Format<Color> {
             this.formatter = formatter;
         }
 
-        public <Color> void format(Figure<Color> figure, Format<Color> format) {
-            formatter.format(figure, format);
+        public <Color> void format(Format<Color> dest, Format<Color> origin) {
+            formatter.format(dest, origin);
         }
 
         @Override
@@ -168,7 +168,7 @@ public class Format<Color> {
 
         @FunctionalInterface
         public interface Formatter {
-            public <Color> void format(Figure<Color> figure, Format<Color> format);
+            public <Color> void format(Format<Color> figure, Format<Color> format);
         }
     }
 
