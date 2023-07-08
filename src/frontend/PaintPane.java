@@ -167,19 +167,25 @@ public class PaintPane extends BorderPane {
 				}, s -> {
 					s.setOnMouseReleased(e -> {
 						this.format.setStrokeSize(s.getValue());
-						ifSelectedSetFormat(format);
+						if (selectedFigure != null) {
+							selectedFigure.getFormat().setStrokeSize(format.getStrokeSize());
+						}
 						redrawCanvas();
 					});
 				})
 				.addColorPicker(this.format.getStrokeColor(), (node, event) -> {
 					this.format.setStrokeColor(node.getValue());
-					ifSelectedSetFormat(format);
+					if (selectedFigure != null) {
+						selectedFigure.getFormat().setStrokeColor(format.getStrokeColor());
+					}
 					redrawCanvas();
 				})
 				.useLabel("Relleno")
 				.addColorPicker(this.format.getFillColor(), (node, event) -> {
 					this.format.setFillColor(node.getValue());
-					ifSelectedSetFormat(format);
+					if (selectedFigure != null) {
+						selectedFigure.getFormat().setFillColor(format.getFillColor());
+					}
 					redrawCanvas();
 				})
 				.useLabel("Capa")
@@ -342,12 +348,6 @@ public class PaintPane extends BorderPane {
 
 	private void setStatus(String status) {
 		statusConsumer.accept(status);
-	}
-
-	private void ifSelectedSetFormat(Format<Color> format) {
-		if (selectedFigure != null) {
-			selectedFigure.setFormat(format);
-		}
 	}
 
 	private void ifSelectedSetIndex(LayerManager.Layer z) {
