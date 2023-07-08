@@ -127,7 +127,7 @@ drásticamente la cantidad de código necesario para crear un menu en
 el front-end, no solo reduciendo el código duplicado, pero también
 mejorando la POOización del archivo `PaintPane`.
 
-Otras nominaciones especiales son para las interfaces funcionales
+Otras menciones especiales son para las interfaces funcionales
 `Formatter`, `Painter` y `RealisticEventHandler`, las clases
 `CanonEvents` y `Point` (la cuál recibió tanto desarrollo hasta el
 punto de tener un método deprecated), por último, pero no menos
