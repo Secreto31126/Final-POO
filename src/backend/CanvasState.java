@@ -149,8 +149,9 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
-     * Remove a figure from the canvas, the figure remains but it isn't visible any
-     * more.
+     * Remove a figure from the canvas.
+     * 
+     * @apiNote The figure remains but it isn't visible any more.
      * 
      * @param figure The figure to remove.
      */
