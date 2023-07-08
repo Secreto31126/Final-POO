@@ -89,12 +89,17 @@ public abstract class Figure<Color> {
     void setFormat(Format<Color> format, boolean register) {
         this.format = new Format<>(format);
         if (register) {
-            register("Cambio del formato de ");
+            register("Copia de formato a ");
         }
     }
 
     public void setFormat(Format<Color> format) {
         setFormat(format, true);
+    }
+
+    public void changeFormat(Format<Color> format, FormatChanges change) {
+        change.getFormatter(this, format);
+        register(change.toString());
     }
 
     protected Painter<Color> getPainter() {
