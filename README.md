@@ -1,4 +1,4 @@
-# Java Paint - Grupo 007
+# Java Paint - Grupo 009
 
 ![Amongus](res/amongus.png)
 
