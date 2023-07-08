@@ -20,6 +20,7 @@ public abstract class Figure<Color> {
     private int index = -1;
 
     private CanvasState.onUpdate<Color> onUpdate = null;
+    private CanvasState.onLayerUpdate<Color> onLayerUpdate = null;
 
     public Figure(int z, Format<Color> format, Painter<Color> painter) {
         this.z = z;
@@ -51,9 +52,15 @@ public abstract class Figure<Color> {
     }
 
     public void setZ(int z, boolean register) {
+        int oldZ = this.z;
         this.z = z;
+
         if (register) {
             register("Cambio de capa de ");
+        }
+
+        if (onLayerUpdate != null) {
+            onLayerUpdate.notify(this, oldZ);
         }
     }
 
@@ -205,6 +212,17 @@ public abstract class Figure<Color> {
      */
     void setOnUpdate(CanvasState.onUpdate<Color> update) {
         this.onUpdate = update;
+    }
+
+    /**
+     * Set the on layer update function.
+     * 
+     * @apiNote The only other class who can call this method is CanvasState.
+     * 
+     * @param update the function to call when the figure's layer is updated.
+     */
+    void setOnLayerUpdate(CanvasState.onLayerUpdate<Color> update) {
+        this.onLayerUpdate = update;
     }
 
     private void register(String description) {

@@ -51,6 +51,14 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     }
 
     /**
+     * Functional interface to recieve layer updates.
+     */
+    @FunctionalInterface
+    interface onLayerUpdate<Color> {
+        void notify(Figure<Color> figure, int oldZ);
+    }
+
+    /**
      * Yes, this is yet another class to just get a nice toString.
      * 
      * It looked better when it was a record...
@@ -280,6 +288,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
     private void pushFigure(Figure<Color> figure) {
         hash.putIfAbsent(figure.getZ(), new ArrayList<>());
         figure.setOnUpdate(this::register);
+        figure.setOnLayerUpdate(this::onLayerUpdate);
         hash.get(figure.getZ()).add(figure);
     }
 
@@ -313,5 +322,10 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
 
             onTimeLineUpdate.notify(new Pair.Left<>(left, remainingUndo), new Pair.Right<>(right, remainingRedo));
         }
+    }
+
+    private void onLayerUpdate(Figure<Color> figure, int oldZ) {
+        hash.get(oldZ).remove(figure);
+        pushFigure(figure);
     }
 }
