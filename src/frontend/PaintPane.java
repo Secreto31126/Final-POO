@@ -153,7 +153,7 @@ public class PaintPane extends BorderPane {
 				})
 				.addButton("Copiar", (node, event) -> {
 					if (selectedFigure != null) {
-						this.format = new Format<>(selectedFigure.getFormat());
+						this.format = selectedFigure.getFormat();
 						copyMode = true;
 					}
 				}, b -> {
@@ -167,19 +167,19 @@ public class PaintPane extends BorderPane {
 				}, s -> {
 					s.setOnMouseReleased(e -> {
 						this.format.setStrokeSize(s.getValue());
-						ifSelectedSetFormat(format);
+						ifSelectedChangeFormat(format, Format.Change.STROKE_SIZE);
 						redrawCanvas();
 					});
 				})
 				.addColorPicker(this.format.getStrokeColor(), (node, event) -> {
 					this.format.setStrokeColor(node.getValue());
-					ifSelectedSetFormat(format);
+					ifSelectedChangeFormat(format, Format.Change.STROKE_COLOR);
 					redrawCanvas();
 				})
 				.useLabel("Relleno")
 				.addColorPicker(this.format.getFillColor(), (node, event) -> {
 					this.format.setFillColor(node.getValue());
-					ifSelectedSetFormat(format);
+					ifSelectedChangeFormat(format, Format.Change.FILL_COLOR);
 					redrawCanvas();
 				})
 				.useLabel("Capa")
@@ -347,9 +347,9 @@ public class PaintPane extends BorderPane {
 		statusConsumer.accept(status);
 	}
 
-	private void ifSelectedSetFormat(Format<Color> format) {
+	private void ifSelectedChangeFormat(Format<Color> format, Format.Change change) {
 		if (selectedFigure != null) {
-			selectedFigure.setFormat(format);
+			selectedFigure.changeFormat(format, change);
 		}
 	}
 
