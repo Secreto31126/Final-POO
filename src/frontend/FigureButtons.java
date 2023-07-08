@@ -45,11 +45,11 @@ public class FigureButtons {
             this.sketch = rules;
         }
 
-        public ToggleButton getButton() {
+        ToggleButton getButton() {
             return this.button;
         }
 
-        public boolean isSelected() {
+        boolean isSelected() {
             return this.button.isSelected();
         }
 
@@ -63,7 +63,7 @@ public class FigureButtons {
          * @param f  The format of the figure.
          * @return The figure created.
          */
-        public Figure<Color> create(GraphicsContext gc, Point s, Point e, int z, Format<Color> f) {
+        Figure<Color> create(GraphicsContext gc, Point s, Point e, int z, Format<Color> f) {
             return this.figure.create(s, e, z, f, this.sketch.rules(gc));
         }
 

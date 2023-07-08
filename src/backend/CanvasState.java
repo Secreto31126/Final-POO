@@ -97,7 +97,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
 
             @Override
             public String toString() {
-                return String.format("(%d) %-40.40s", remaining(), getOrDefault());
+                return String.format("(%d) %-35.35s", remaining(), getOrDefault());
             }
         }
 
@@ -113,7 +113,7 @@ public class CanvasState<Color> implements Iterable<Figure<Color>> {
 
             @Override
             public String toString() {
-                return String.format("%40.40s (%d)", getOrDefault(), remaining());
+                return String.format("%35.35s (%d)", getOrDefault(), remaining());
             }
         }
     }
