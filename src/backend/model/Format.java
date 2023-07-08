@@ -129,6 +129,9 @@ public class Format<Color> {
 
     // #region Changes
 
+    // Since this methods are static, it's ok to not use the same Color as the
+    // original Format, as long as both Format and Figure have the same Color type,
+    // it will work.
     private static <Color> void FILL_COLOR(Figure<Color> fig, Format<Color> form) {
         fig.getFormat().setFillColor(form.getFillColor());
     };
