@@ -53,6 +53,11 @@ public abstract class Figure<Color> {
 
     public void setZ(int z, boolean register) {
         int oldZ = this.z;
+
+        if (oldZ == z) {
+            return;
+        }
+
         this.z = z;
 
         if (register) {
