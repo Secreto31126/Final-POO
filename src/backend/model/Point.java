@@ -114,4 +114,13 @@ public record Point(double x, double y) {
     public String toString() {
         return String.format("{%.2f , %.2f}", x(), y());
     }
+
+    @Override
+    public boolean equals(Object other) {
+        if (other == this)
+            return true;
+        if (!(other instanceof Point point))
+            return false;
+        return x() == point.x() && y() == point.y();
+    }
 }
